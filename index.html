@@ -2,18 +2,55 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <script>
+    // Mantiene la actividad en memoria si el navegador bloquea el almacenamiento.
+    const datosLocales = (() => {
+        const temporal = new Map();
+        let avisado = false;
+        function avisar() {
+            if (avisado) return;
+            avisado = true;
+            const mostrar = () => {
+                const aviso = document.createElement('div');
+                aviso.setAttribute('role','status');
+                aviso.textContent = 'El navegador ha bloqueado el guardado. Los cambios solo se conservarán en esta página.';
+                aviso.style.cssText = 'position:fixed;inset:auto 1rem 1rem;z-index:99999;background:#172033;color:white;font:1rem/1.45 system-ui;padding:.8rem;border-radius:.5rem;pointer-events:none';
+                document.body.append(aviso);
+                setTimeout(() => aviso.remove(), 7500);
+            };
+            if (document.body) mostrar();
+            else document.addEventListener('DOMContentLoaded', mostrar, {once:true});
+        }
+        return {
+            getItem(key) {
+                if (temporal.has(key)) return temporal.get(key);
+                try { return window.localStorage.getItem(key); }
+                catch { avisar(); return null; }
+            },
+            setItem(key, value) {
+                try { window.localStorage.setItem(key, value); temporal.delete(key); }
+                catch { temporal.set(key, String(value)); avisar(); }
+            },
+            removeItem(key) {
+                try { window.localStorage.removeItem(key); temporal.delete(key); }
+                catch { temporal.set(key, null); avisar(); }
+            }
+        };
+    })();
+    </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>La Odisea Educativa Premium</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.28.5/babel.min.js"></script>
     <script type="importmap">
       {
         "imports": {
           "react": "https://esm.sh/react@18.2.0",
-          "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
-          "lucide-react": "https://esm.sh/lucide-react@0.292.0?bundle"
+          "react-dom/client": "https://esm.sh/react-dom@18.2.0/client?deps=react@18.2.0",
+          "lucide-react": "https://esm.sh/lucide-react@0.292.0?bundle&deps=react@18.2.0"
         }
       }
     </script>
@@ -47,6 +84,25 @@
       .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
       .no-scrollbar::-webkit-scrollbar { display: none; }
       .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        @supports (height: 100dvh) {
+            .h-screen { height: 100dvh; }
+            .min-h-screen { min-height: 100dvh; }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-200 font-sans selection:bg-amber-500/30 overflow-x-hidden relative">
@@ -447,7 +503,8 @@ const MonstruosHeroes = () => {
             lore: "Abandonáis las costas de Ilión tras diez años de guerra.", 
             papyrusText: <div className="text-center leading-relaxed">μετὰ τὸν δεινὸν <InteractiveWord word="πόλεμον" hint="CD. Acusativo Sg. 2ª Decl." type="grammar"/> οἱ <InteractiveWord word="Ἀχαιοὶ" hint="Sujeto. Nom. Pl. 2ª Decl." type="vocab"/> τὰ καλὰ πλοῖα ταχέως πληροῦσιν καὶ πλέουσιν εἰς τὴν πατρίδα ὁ δὲ πολύμητις Ὀδυσσεὺς τὴν Τροίαν ἔλιπεν καὶ πρὸς τὴν θάλατταν βαίνει ἀλλὰ ἕτερος κρατερὸς θεὸς τὸν νόστον κωλύει.</div>, 
             translation: "Después de la terrible guerra los aqueos llenan rápidamente los bellos barcos y navegan hacia la patria. Pero el astuto Odiseo abandonó Troya y marcha hacia el mar, pero otro poderoso dios impide el regreso.", 
-            instruction: "Abre la Biblioteca en Mitología.", 
+            codexUnlock: "monstruos",
+            instruction: "Abre «Monstruos y Divinidades» en la Biblioteca.", 
             question: "¿Quién es tu enemigo principal en el viaje de regreso?", 
             options: [{ text: "Apolo", correct: false }, { text: "Poseidón", correct: true }], 
             oracleHint: "Dios del abismo salado.", 
@@ -463,6 +520,7 @@ const MonstruosHeroes = () => {
             lore: "Tus hombres comen una flor extraña y olvidan su patria.", 
             papyrusText: <div className="text-center leading-relaxed">οἱ μὲν Λωτοφάγοι οὐκ ἄγριοί εἰσιν ἀλλὰ τὸ ἄνθος ἔδωκαν τοῖς ἑταίροις οἱ δὲ ἑταῖροι τὸν ἡδὺν λωτὸν <InteractiveWord word="ἤσθιον" hint="Acción durativa en el pasado." type="grammar"/> καὶ τὴν πατρίδα οὐκέτι ἐφίλουν μόνον ἔμενον ἐν τῇ νήσῳ καὶ ἔκλαιον.</div>, 
             translation: "Por un lado los Lotófagos no son salvajes sino que dieron la flor a los compañeros y los compañeros comían el dulce loto y ya no amaban la patria, solo permanecían en la isla y lloraban.", 
+            codexUnlock: "verbos_presente",
             instruction: "Revisa el Pretérito Imperfecto en el Códex.", 
             question: "¿Por qué el verbo ἤσθιον lleva 'η' en lugar de su 'ε' inicial?", 
             options: [{ text: "Contracción de vocales.", correct: false }, { text: "Aumento Temporal por estar en pasado.", correct: true }], 
@@ -479,6 +537,7 @@ const MonstruosHeroes = () => {
             lore: "El gigante devora a tus hombres. Vas a atravesar su único ojo.", 
             papyrusText: <div className="text-center leading-relaxed">τὸ γὰρ ἄγριον τέρας οὐ σέβεται τοὺς θεοὺς οὐδὲ τὴν ξενίαν ὁ μὲν δεινὸς Κύκλωψ τοὺς ἑταίρους ἐν τῷ σκοτεινῷ ἄντρῳ ἐσθίει ὁ δὲ Ὀδυσσεὺς τὸ ὀξὺ ξύλον λαμβάνει καὶ τὸν <InteractiveWord word="ὀφθαλμὸν" hint="El ojo" type="vocab"/> βάλλει.</div>, 
             translation: "Pues el salvaje monstruo no respeta a los dioses ni la hospitalidad. Por un lado el terrible Cíclope devora a los compañeros en la oscura cueva, y Odiseo toma el afilado madero y atraviesa el ojo.", 
+            codexUnlock: "declinaciones",
             instruction: "Estudia las declinaciones y los casos.", 
             question: "¿Qué declinación y caso es 'τὸν ὀφθαλμὸν' (Complemento Directo)?", 
             options: [{ text: "3ª Declinación, Acusativo Plural", correct: false }, { text: "2ª Declinación, Acusativo Singular", correct: true }], 
@@ -495,6 +554,7 @@ const MonstruosHeroes = () => {
             lore: "El rey Eolo encierra a los malos vientos en un odre.", 
             papyrusText: <div className="text-center leading-relaxed">ὁ δὲ Αἴολος τοὺς ἀνέμους ἐν τῷ ἀσκῷ ἔκλεισε καὶ κελεύει τὸν Ὀδυσσέα ἀσφαλῶς πλεῖν πάντες γὰρ οἱ κακοὶ ἄνεμοι <InteractiveWord word="ἐκ" hint="Preposición de procedencia." type="grammar"/> τῆς θαλάττης ἔρχονται καὶ τὰ πλοῖα διαφθείρουσιν ἀλλὰ οἱ ἑταῖροι ἄφρονές εἰσιν.</div>, 
             translation: "Y Eolo encerró a los vientos en el saco y ordena a Odiseo navegar seguramente. Pues todos los malos vientos vienen desde el mar y destruyen los barcos, pero los compañeros son insensatos.", 
+            codexUnlock: "declinaciones",
             instruction: "Revisa las preposiciones.", 
             question: "La preposición ἐκ (desde/fuera de) ¿qué caso exige siempre para marcar origen?", 
             options: [{ text: "Acusativo (dirección)", correct: false }, { text: "Genitivo (separación u origen)", correct: true }], 
@@ -511,6 +571,7 @@ const MonstruosHeroes = () => {
             lore: "Caníbales lanzan piedras gigantes desde los acantilados.", 
             papyrusText: <div className="text-center leading-relaxed">οἱ μὲν Λαιστρυγόνες οὐκ ἄνθρωποί εἰσιν ἀλλὰ Γίγαντες ἀπὸ τῶν ὀρῶν <InteractiveWord word="μεγάλους" hint="Adj. Acusativo Plural Masc." type="grammar"/> λίθους ἐπὶ τὰ πλοῖα βάλλουσιν πάντα τὰ πλοῖα ἀπόλλυται πλὴν τοῦ Ὀδυσσέως πλοίου.</div>, 
             translation: "Por un lado los Lestrigones no son hombres sino Gigantes. Desde las montañas lanzan grandes piedras hacia los barcos. Todos los barcos son destruidos excepto el barco de Odiseo.", 
+            codexUnlock: "adjetivos_pronombres",
             instruction: "Repasa la concordancia de los adjetivos.", 
             question: "Para que el adjetivo 'μεγάλους' concuerde con 'λίθους', ¿en qué deben coincidir?", 
             options: [{ text: "Misma declinación y raíz", correct: false }, { text: "Género, Número y Caso", correct: true }], 
@@ -527,6 +588,7 @@ const MonstruosHeroes = () => {
             lore: "Tus hombres han sido transformados en cerdos por una droga.", 
             papyrusText: <div className="text-center leading-relaxed">ἡ κακὴ Κίρκη τὰ φάρμακα ποιεῖ καὶ τοὺς ἄνδρας σῦς <InteractiveWord word="ποιεῖ" hint="Verbo contracto en -εω." type="grammar"/> οἱ δὲ ἄθλιοι ἑταῖροι μάλα δακρύουσι καὶ τὸν Ὀδυσσέα βοηθεῖν καλοῦσιν ὁ δὲ ἥρως ἄφοβος τὸ καλὸν φάρμακον λαμβάνει.</div>, 
             translation: "La malvada Circe prepara los venenos y hace a los hombres cerdos. Y los desdichados compañeros lloran mucho y llaman a Odiseo para ayudar. Pero el héroe sin miedo toma el buen antídoto.", 
+            codexUnlock: "verbos_presente",
             instruction: "Busca Verbos Contractos en la Biblioteca.", 
             question: "Si un verbo termina en -άω y le añades -ομεν, ¿qué vocal resulta (Ej: τιμά-ομεν)?", 
             options: [{ text: "τιμοῦμεν", correct: false }, { text: "τιμῶμεν", correct: true }], 
@@ -543,6 +605,7 @@ const MonstruosHeroes = () => {
             lore: "Bajas al Hades para escuchar la profecía de Tiresias.", 
             papyrusText: <div className="text-center leading-relaxed">ὁ Ὀδυσσεὺς εἰς τὸν Ἅιδην <InteractiveWord word="ἦλθεν" hint="Aoristo de venir." type="grammar"/> καὶ τὴν φίλην μητέρα εἶδεν ἐκεῖ δὲ ὁ τυφλὸς μάντις Τειρεσίας τὴν ἀλήθειαν λέγει καὶ τὸν μέγαν κίνδυνον ὀρθῶς προφητεύει.</div>, 
             translation: "Odiseo fue hacia el Hades y vio a la querida madre. Y allí el ciego adivino Tiresias dice la verdad y profetiza correctamente el gran peligro.", 
+            codexUnlock: "aoristos",
             instruction: "Estudia los Aoristos Fuertes.", 
             question: "¿Cómo es el Aoristo Fuerte del verbo λείπω (yo dejo)?", 
             options: [{ text: "ἔλιπε (pierde la épsilon)", correct: true }, { text: "ἔλειψε (añade sigma)", correct: false }], 
@@ -559,6 +622,7 @@ const MonstruosHeroes = () => {
             lore: "Quieres escuchar su canción sin sucumbir a la muerte. Te atas al mástil.", 
             papyrusText: <div className="text-center leading-relaxed">αἱ κακαὶ Σειρῆνες καλῶς ᾔδον ἀλλὰ Ὀδυσσεὺς <InteractiveWord word="βούλεται" hint="Vb Deponente (Voz Media)." type="grammar"/> ἀκούειν τὸν μῦθον ἡ δὲ θάλαττα ἥσυχός ἐστι καὶ οἱ πιστοὶ ναῦται τὸν ἄνδρα ἐπὶ τῷ ἱστῷ ἰσχυρῶς δέουσιν.</div>, 
             translation: "Las malvadas Sirenas cantaban bellamente pero Odiseo quiere escuchar el relato. Y el mar está tranquilo y los fieles marineros atan fuertemente al hombre en el mástil.", 
+            codexUnlock: "voz_media",
             instruction: "Busca información sobre Verbos Deponentes.", 
             question: "¿Por qué βούλεται (quiere) tiene desinencia media/pasiva (-εται)?", 
             options: [{ text: "Es pasivo y significa 'es querido'.", correct: false }, { text: "Es deponente: carece de voz activa, pero su sentido interno es puramente activo.", correct: true }], 
@@ -575,6 +639,7 @@ const MonstruosHeroes = () => {
             lore: "Pierdes seis hombres devorados por Escila. Una decisión terrible.", 
             papyrusText: <div className="text-center leading-relaxed">ἡ δὲ Σκύλλα <InteractiveWord word="ἔχουσα" hint="Participio Pres. Act. Fem." type="grammar"/> ἓξ δεινὰς κεφαλάς τοὺς ἀρίστους ἑταίρους ἁρπάζει ἡ δὲ Σκύλλα αὐτοὺς ἄνω φέρει καὶ οἱ ἄνδρες μέγα βοῶσιν Ὀδυσσεὺς δὲ αὐτοὺς ὁρᾷ ἀλλὰ βοηθεῖν οὐ δύναται.</div>, 
             translation: "Y Escila teniendo seis terribles cabezas arrebata a los mejores compañeros. Y Escila los lleva arriba y los hombres gritan grandemente. Y Odiseo los ve pero no puede ayudar.", 
+            codexUnlock: "verbos_presente",
             instruction: "Identifica los Participios Activos.", 
             question: "Si 'ἔχουσα' es el participio femenino (teniendo), ¿cuál es el masculino (el que tiene)?", 
             options: [{ text: "ἔχων", correct: true }, { text: "ἐχόμενος", correct: false }], 
@@ -591,6 +656,7 @@ const MonstruosHeroes = () => {
             lore: "Lloras frente al mar tras 7 años cautivo. Anhelas regresar a casa.", 
             papyrusText: <div className="text-center leading-relaxed">ἡ καλὴ νύμφη Καλυψὼ τὸν ἥρωα φιλεῖ καὶ ἐν τῷ σπηλαίῳ κρύπτει ἀλλὰ Ὀδυσσεὺς ἐπὶ τῇ ἀκτῇ <InteractiveWord word="κάθηται" hint="Postura del cuerpo." type="grammar"/> καὶ πρὸς τὴν θάλατταν βλέπων ὀδύρεται ἡ γὰρ θεὰ βούλεται αὐτὸν ἀθάνατον ποιεῖν ἀλλὰ ἐκεῖνος τὸν νόστον εὔχεται.</div>, 
             translation: "La bella ninfa Calipso ama al héroe y lo oculta en la cueva. Pero Odiseo está sentado en la orilla y mirando hacia el mar se lamenta. Pues la diosa quiere hacerlo inmortal, pero él suplica el regreso.", 
+            codexUnlock: "voz_media",
             instruction: "Voz Media: verbos de postura física.", 
             question: "¿Qué matiz principal aporta la Voz Media a un verbo como 'sentarse' (κάθηται)?", 
             options: [{ text: "La acción es impuesta por otro por la fuerza.", correct: false }, { text: "La acción revierte directamente sobre el propio cuerpo o ego del sujeto (reflexividad).", correct: true }], 
@@ -607,6 +673,7 @@ const MonstruosHeroes = () => {
             lore: "Surges de los arbustos desnudo. Las esclavas huyen aterrorizadas.", 
             papyrusText: <div className="text-center leading-relaxed">ἡ μὲν Ναυσικάα τὰ εἵματα πρὸς τῷ ποταμῷ ἔπλυνεν σὺν ταῖς δούλαις ὁ δὲ Ὀδυσσεὺς γυμνὸς ἐκ τῆς ὕλης ἦλθεν αἱ μὲν δοῦλαι φόβον ἔλαβον καὶ <InteractiveWord word="ἔφυγον" hint="Aoristo fuerte de φεύγω." type="grammar"/> ἡ δὲ βασίλεια μόνη ἔμεινεν ἡ γὰρ Ἀθήνη θάρσος ἐν τῇ φρενὶ ἔθηκεν.</div>, 
             translation: "Por un lado Nausícaa lavaba las ropas junto al río con las esclavas. Y Odiseo vino desnudo desde el bosque. Por un lado las esclavas tomaron miedo y huyeron. Pero la reina permaneció sola, pues Atenea puso valor en la mente.", 
+            codexUnlock: "aoristos",
             instruction: "Revisa de nuevo el Aoristo Fuerte.", 
             question: "El verbo 'ἔφυγον' (huyeron) viene del presente 'φεύγω'. ¿Qué proceso le ha ocurrido a su raíz?", 
             options: [{ text: "Ha añadido la marca -σα- regular.", correct: false }, { text: "Ha sufrido reducción vocálica o grado cero (φευγ- -> φυγ-).", correct: true }], 
@@ -623,6 +690,7 @@ const MonstruosHeroes = () => {
             lore: "Argos, tu viejo perro, te reconoce pero ya no puede levantarse.", 
             papyrusText: <div className="text-center leading-relaxed">πρὸ τῶν πυλῶν ὁ πιστὸς κύων Ἄργος ἐν τῇ κόπρῳ ἔκειτο ὡς δὲ Ὀδυσσέα ἐγγὺς ἐρχόμενον ᾔσθετο τὴν οὐρὰν ἔσηνε καὶ τὰ ὦτα κάββαλεν <InteractiveWord word="αὐτὸς" hint="Pronombre enfático." type="grammar"/> δὲ ἐγγὺς ἐλθεῖν οὐκέτι ἐδύνατο Ὀδυσσεὺς δὲ αὐτὸν ἰδὼν δάκρυον ἀπέμορξεν.</div>, 
             translation: "Ante las puertas el fiel perro Argos yacía en el estiércol. Y cuando percibió a Odiseo viniendo cerca movió la cola y bajó las orejas. Pero él mismo ya no podía ir cerca. Y Odiseo viéndolo secó una lágrima.", 
+            codexUnlock: "adjetivos_pronombres",
             instruction: "Busca la sección de Pronombres (αὐτός).", 
             question: "Cuando el pronombre 'αὐτός' aparece aislado en caso Nominativo, ¿cómo debe traducirse?", 
             options: [{ text: "Como un pronombre de identidad exclusivo: 'Él mismo' o 'Por sí solo'.", correct: true }, { text: "Como un simple Complemento Directo: 'A él'.", correct: false }], 
@@ -639,6 +707,7 @@ const MonstruosHeroes = () => {
             lore: "Tu nodriza te lava los pies y reconoce la vieja herida del jabalí.", 
             papyrusText: <div className="text-center leading-relaxed">ἡ δὲ γραῦς τοὺς πόδας ἔνιζεν αὐτίκα δὲ τὴν οὐλὴν <InteractiveWord word="ἔγνω" hint="Aoristo de γιγνώσκω." type="grammar"/> τήν ποτέ μιν σῦς ἤλασε λευκῷ ὀδόντι ἡ δὲ Εὐρύκλεια τὸ σκέλος ἀφῆκε πεσεῖν καὶ τὸ ὕδωρ εἰς τὴν γῆν ἔπεσεν χαρὰ δὲ καὶ ἄλγος τὴν φρένα εἷλεν.</div>, 
             translation: "Y la anciana lavaba los pies. Y al instante reconoció la cicatriz, la cual una vez le causó un jabalí con un blanco colmillo. Y Euriclea dejó caer la pierna y el agua cayó hacia la tierra. Y alegría y dolor tomó la mente.", 
+            codexUnlock: "aoristos",
             instruction: "Aoristo Atemático.", 
             question: "El verbo 'ἔγνω' es un Aoristo Atemático (radical). ¿Qué significa esto morfológicamente?", 
             options: [{ text: "Las desinencias personales se pegan a la raíz sin ninguna vocal de unión ni sigma intermedia.", correct: true }, { text: "Carece de sujeto porque no tiene un tema literario claro.", correct: false }], 
@@ -655,6 +724,7 @@ const MonstruosHeroes = () => {
             lore: "Disparas el arco a través de las hachas. La sangre fluye en tu propia casa.", 
             papyrusText: <div className="text-center leading-relaxed">Ὀδυσσεὺς τὸ μέγα τόξον ἐν ταῖς χερσὶ <InteractiveWord word="λαμβάνει" hint="Presente Activo." type="grammar"/> καὶ τοὺς κακοὺς μνηστῆρας βάλλει τὸ δὲ αἷμα ῥεῖ ἐν τῷ μεγάρῳ ἡ μὲν Πηνελόπη ἄνωθεν ἀκούει ὁ δὲ πόλεμος ἐν τῇ Ἰθάκῃ τέλος τελευτᾷ.</div>, 
             translation: "Odiseo coge el gran arco en las manos y dispara a los malvados pretendientes. Y la sangre fluye en el salón. Por un lado Penélope escucha desde arriba. Y la guerra en Ítaca finalmente termina.", 
+            codexUnlock: "voz_media",
             instruction: "Reflexiona sobre la Voz Media.", 
             question: "Si quisieras decir 'Yo desato (la flecha) para mi beneficio personal y profundo' con el verbo λύω, ¿qué forma usarías?", 
             options: [{ text: "λύομαι (Presente Medio, 1ª Pers. Sg).", correct: true }, { text: "ἔλυσα (Aoristo Activo regular).", correct: false }], 
@@ -671,6 +741,7 @@ const MonstruosHeroes = () => {
             lore: "Penélope manda sacar tu cama. Solo tú sabes que está unida a las raíces de un olivo.", 
             papyrusText: <div className="text-center leading-relaxed">ἡ δὲ σοφὴ Πηνελόπη τὸν ἄνδρα πειρᾷ κελεύει γὰρ τὸ ἱερὸν λέχος ἐκφέρειν ἐκ τοῦ θαλάμου ἀλλὰ Ὀδυσσεὺς ὀργίζεται καὶ λέγει ἐγὼ γὰρ τὸ λέχος <InteractiveWord word="ἐποίησα" hint="Aoristo sigmático activo." type="grammar"/> ἐκ δένδρου τότε ἡ πιστὴ γυνὴ γιγνώσκει τὸν πόσιν καὶ δακρύει.</div>, 
             translation: "Y la sabia Penélope pone a prueba al hombre. Pues ordena sacar el sagrado lecho de la habitación. Pero Odiseo se enfada y dice: pues yo construí el lecho a partir de un árbol. Entonces la fiel mujer reconoce al marido y llora.", 
+            codexUnlock: "analizador",
             instruction: "El Analizador te dirá la verdad sobre ποιέω.", 
             question: "Para formar el aoristo de ποιέω (ἐποίησα), ¿qué ocurre con la 'ε' final de la raíz original?", 
             options: [{ text: "Se pierde en el vacío.", correct: false }, { text: "Sufre un alargamiento vocálico obligatorio y se convierte en 'η'.", correct: true }], 
@@ -701,10 +772,15 @@ const MonstruosHeroes = () => {
 
         const OdysseyMap = ({ currentLevelId }) => {
             const mapRef = useRef(null);
+         useEffect(() => () => {
+            mapRef.current?.remove();
+            mapRef.current = null;
+         }, []);
 
             useEffect(() => {
                 // 1. Inicializar el mapa solo la primera vez que se carga
-                if (!mapRef.current) {
+                if (!window.L) return;
+            if (!mapRef.current) {
                     mapRef.current = window.L.map('mapa-odisea', {
                         zoomControl: false, // Ocultamos los botones de zoom para que sea más inmersivo
                         dragging: false,    // Evita que el usuario pierda la ruta al arrastrar
@@ -781,16 +857,15 @@ const MonstruosHeroes = () => {
                 }
                 
                 // Corrección: Forzar al mapa a recalcular su tamaño para evitar cortes
-                setTimeout(() => {
-                    map.invalidateSize();
-                }, 100);
+                const resizeTimer = setTimeout(() => map.invalidateSize(), 100);
                 
                 // 5. Mover la cámara volando (FlyTo) a la ubicación de la pregunta actual
                 if (coords[currentLevelId]) {
                     map.flyTo(coords[currentLevelId], 6, { duration: 2.5 });
                 }
 
-            }, [currentLevelId]);
+               return () => clearTimeout(resizeTimer);
+         }, [currentLevelId]);
 
             return (
                 <div className="relative w-full aspect-[4/3] md:aspect-[21/9] bg-slate-950 rounded-2xl border-2 border-slate-700 overflow-hidden mb-8 shadow-inner z-10">
@@ -800,19 +875,22 @@ const MonstruosHeroes = () => {
                         .leaflet-popup-content-wrapper { background-color: #fef3c7; border: 2px solid #b45309; border-radius: 12px; }
                         .leaflet-popup-tip { background-color: #fef3c7; border: 1px solid #b45309; }
                     `}</style>
-                    <div id="mapa-odisea" className="w-full h-full cursor-crosshair"></div>
+                    <div id="mapa-odisea" className="w-full h-full cursor-crosshair">{!window.L && <p className="p-4 text-slate-200">Mapa no disponible. Puedes continuar la travesía.</p>}</div>
                 </div>
             );
         };
  const BlocDeNotas = () => {
-            const [nota, setNota] = useState(localStorage.getItem('odisea_notas') || '');
+            const [nota, setNota] = useState(() => datosLocales.getItem('odisea_notas') || '');
             const [guardado, setGuardado] = useState(false);
+         const aviso = useRef(null);
+         useEffect(() => () => clearTimeout(aviso.current), []);
 
             const manejarCambio = (e) => {
                 setNota(e.target.value);
-                localStorage.setItem('odisea_notas', e.target.value);
+                datosLocales.setItem('odisea_notas', e.target.value);
                 setGuardado(true);
-                setTimeout(() => setGuardado(false), 2000);
+                clearTimeout(aviso.current);
+            aviso.current = setTimeout(() => setGuardado(false), 2000);
             };
 
             return (
@@ -837,14 +915,15 @@ const MonstruosHeroes = () => {
             const [activo, setActivo] = useState(false);
 
             useEffect(() => {
-                let intervalo = null;
-                if (activo && tiempo > 0) {
-                    intervalo = setInterval(() => setTiempo(t => t - 1), 1000);
-                } else if (tiempo === 0) {
-                    setActivo(false);
-                }
-                return () => clearInterval(intervalo);
-            }, [activo, tiempo]);
+                if (!activo) return;
+            const fin = Date.now() + tiempo * 1000;
+            const intervalo = setInterval(() => {
+                const restante = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+                setTiempo(restante);
+                if (restante === 0) setActivo(false);
+            }, 1000);
+            return () => clearInterval(intervalo);
+         }, [activo]);
 
             const minutos = Math.floor(tiempo / 60).toString().padStart(2, '0');
             const segundos = (tiempo % 60).toString().padStart(2, '0');
@@ -857,7 +936,7 @@ const MonstruosHeroes = () => {
                         {minutos}:{segundos}
                     </div>
                     <div className="flex justify-center gap-4">
-                        <button onClick={() => setActivo(!activo)} className={`px-8 py-3 rounded-xl font-bold text-sm border-2 transition-all ${activo ? 'bg-red-900/40 border-red-500/50 text-red-300 hover:bg-red-900/60' : 'bg-red-700 hover:bg-red-600 border-red-500 text-white shadow-[0_0_15px_rgba(185,28,28,0.5)]'}`}>
+                        <button onClick={() => { if (!tiempo) setTiempo(25 * 60); setActivo(!activo); }} className={`px-8 py-3 rounded-xl font-bold text-sm border-2 transition-all ${activo ? 'bg-red-900/40 border-red-500/50 text-red-300 hover:bg-red-900/60' : 'bg-red-700 hover:bg-red-600 border-red-500 text-white shadow-[0_0_15px_rgba(185,28,28,0.5)]'}`}>
                             {activo ? 'Pausar el Flujo' : 'Abrir la Clepsidra'}
                         </button>
                         <button onClick={() => { setActivo(false); setTiempo(25 * 60); }} className="bg-slate-950 hover:bg-slate-800 text-slate-400 px-6 py-3 rounded-xl font-bold text-sm border-2 border-slate-800 transition-all">
@@ -898,7 +977,7 @@ const MonstruosHeroes = () => {
           const [inventory, setInventory] = useState([]);
           const [isCodexOpen, setIsCodexOpen] = useState(false);
           const [activeTopic, setActiveTopic] = useState('literatura');
-          const [unlockedCodex, setUnlockedCodex] = useState(['literatura', 'mitologia', 'diccionario', 'vocabulario', 'analizador', 'funciones', 'declinaciones', 'verbos_presente', 'aoristos', 'voz_media', 'adjetivos_pronombres', 'monstruos']);
+          const [unlockedCodex, setUnlockedCodex] = useState(['literatura', 'diccionario', 'vocabulario', 'analizador', 'funciones', 'declinaciones', 'verbos_presente', 'aoristos', 'voz_media', 'adjetivos_pronombres', 'monstruos']);
           const [feedback, setFeedback] = useState(null);
           const [shake, setShake] = useState(false);
           const [showOracle, setShowOracle] = useState(false);
@@ -1626,7 +1705,7 @@ const MonstruosHeroes = () => {
             if (option.correct) {
               setFeedback({ type: 'success', text: '¡Respuesta sublime! Atenea te sonríe.' });
               if (!inventory.some(item => item.name === currentLevel.reward)) { setInventory([...inventory, { name: currentLevel.reward, icon: currentLevel.rewardIcon }]); }
-              setTimeout(() => { setFeedback(null); setShowOracle(false); if (levelIndex < LEVELS.length - 1) { const nextLevel = levelIndex + 1; setLevelIndex(nextLevel); const nextTopic = LEVELS[nextLevel].codexUnlock; if (!unlockedCodex.includes(nextTopic)) { setUnlockedCodex([...unlockedCodex, nextTopic]); setActiveTopic(nextTopic); } } else { setGameState('victory'); } }, 3000);
+              setTimeout(() => { setFeedback(null); setShowOracle(false); if (levelIndex < LEVELS.length - 1) { const nextLevel = levelIndex + 1; setLevelIndex(nextLevel); const nextTopic = LEVELS[nextLevel].codexUnlock; if (nextTopic && !unlockedCodex.includes(nextTopic)) { setUnlockedCodex([...unlockedCodex, nextTopic]); setActiveTopic(nextTopic); } } else { setGameState('victory'); } }, 3000);
             } else {
               setFeedback({ type: 'error', text: '¡Error morfológico! Los dioses desatan la tormenta.' });
               setShake(true); setTimeout(() => { setShake(false); setFeedback(null); }, 3000);
