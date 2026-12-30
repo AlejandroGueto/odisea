@@ -86,7 +86,7 @@ function individual(key){return solo(byKey.get(key).w[0],key)}
 async function solo(form,key){
  stopVoice()
  const [i,from,to]=window.PALABRAS[form]
- const src='audio/lex'+i+'.mp3',token=playToken
+ const src='audio/lex'+i+'.mp3?v=atlas2',token=playToken
  const clicked=document.activeElement
  const clean=()=>{clicked?.classList.remove('listening')}
  clicked?.classList.add('listening')
@@ -121,7 +121,10 @@ function paintAudio(){
  if(!playing||!audio)return
  const {i,lang,from,to}=playing,ms=audio.currentTime*1000
  if(ms>=to){playing.end();return}
- const sync=TIEMPOS[lang+(i+1)],j=Math.max(0,sync.findLastIndex(t=>t.start<=ms)),k=sync[j].words.findLastIndex(w=>w<=ms)
+ const sync=TIEMPOS[lang+(i+1)]
+ let j=0,k=-1
+ while(j+1<sync.length&&sync[j+1].start<=ms)j++
+ while(k+1<sync[j].words.length&&sync[j].words[k+1]<=ms)k++
  const found=$('[data-sound="'+lang+'-'+j+'-'+k+'"]',main)
  if(found!==mark){if(mark)mark.classList.remove('sounding');mark=found;if(mark)mark.classList.add('sounding')}
  const range=$('#scrub');if(range&&Number.isFinite(audio.duration)){range.value=String(1000*audio.currentTime/audio.duration);$('#elapsed').textContent=time(audio.currentTime)+' / '+time(audio.duration)}
@@ -131,16 +134,37 @@ function updateMedia(){
  const play=$('#play');if(play&&utter){play.innerHTML=icon('Square')+'Detener';return}if(play){play.innerHTML=(playing&&!audio.paused?icon('Pause')+'Pausa':icon('Play')+(playing?'Seguir':allText?'Escuchar todo':'Escuchar frase'))}
 }
 function stopVoice(){playToken++;if(isolated){isolated.stop();isolated=null}if(utter){utter=null;window.speechSynthesis.cancel();$$(".sounding").forEach(e=>e.classList.remove("sounding"))}cancelAnimationFrame(audioFrame);if(audio){audio.onended=audio.ontimeupdate=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio.removeAttribute('src');audio.load()}playing=null;audio=null;if(mark)mark.classList.remove('sounding');mark=null;updateMedia();if($('#scrub')){$('#scrub').value=0;$('#elapsed').textContent='0:00'}}
+// Las lecturas son breves. Cargar el archivo completo permite saltar a una
+// frase aunque el servidor o el navegador no acepte solicitudes por rangos.
+const readings=new Map()
+async function loadReading(key){
+ if(readings.has(key))return readings.get(key)
+ const url='audio/'+key+'.mp3?v=atlas2'
+ if(location.protocol==='file:'||typeof fetch!=='function'||typeof URL.createObjectURL!=='function')return url
+ try{
+  const response=await fetch(url)
+  if(!response.ok)throw Error()
+  const data=await response.arrayBuffer()
+  if(data.byteLength<4000)throw Error()
+  if(!readings.has(key))readings.set(key,URL.createObjectURL(new Blob([data],{type:'audio/mpeg'})))
+  return readings.get(key)
+ }catch{return url}
+}
 async function hear(i,j,lang,full=false,start=null,stopAt=null){
  stopVoice()
  const key=lang+(i+1),sync=TIEMPOS[key],from=start??sync[j].start,to=stopAt??(full?Infinity:(sync[j+1]?.start??Infinity))
- const a=new Audio('audio/'+key+'.mp3');audio=a;playing={i,j,lang,from,to,full}
+ const token=playToken
+ const track=typeof fetch==='function'?await loadReading(key):'audio/'+key+'.mp3?v=atlas2'
+ if(token!==playToken)return false
+ const a=new Audio(track);audio=a;playing={i,j,lang,from,to,full}
  a.playbackRate=st.speed;a.defaultPlaybackRate=st.speed;a.preservesPitch=true
  const fail=()=>{if(audio===a){stopVoice();notify('No se pudo iniciar el audio. Comprueba la conexión o abre el MP3.')}return false}
  a.onerror=fail
  playing.end=a.onended=()=>{if(a===audio){const again=$('#loop')?.checked;stopVoice();if(again&&!dialog.open)hear(i,j,lang,full)}}
  if(Number.isFinite(to))a.ontimeupdate=()=>{if(audio===a&&a.currentTime*1000>=to)playing.end()}
- try{a.currentTime=from/1000;await a.play();if(audio!==a)return false;updateMedia();paintAudio();return true}catch{return fail()}
+ try{if(from>0)a.currentTime=from/1000;await a.play()}catch{return fail()}
+ if(audio!==a)return false
+ updateMedia();paintAudio();return true
 }
 function header(){
  const nav=[['inicio','Inicio','House'],['ruta','Travesía','Compass'],['juegos','Juegos','Gamepad2'],['biblioteca','Biblioteca','BookOpen'],['cuaderno','Cuaderno','NotebookPen']]
@@ -219,7 +243,7 @@ function chartDrawing(sel){
  let lines=''
  for(let i=0;i<12;i++)lines+='<path d="M'+(15+i*100)+' 0v714"/>'
  for(let i=0;i<6;i++)lines+='<path d="M0 '+(51+i*128)+'h1100"/>'
- const labels=[[138,63,'Córcega'],[115,316,'Cerdeña'],[455,124,'ITALIA'],[823,168,'GRECIA'],[1034,312,'ASIA MENOR'],[107,522,'ÁFRICA'],[365,367,'Sicilia'],[921,525,'Creta'],[118,408,'Mar de Cerdeña',1],[291,297,'Mar Tirreno',1],[587,416,'Mar Jónico',1],[932,351,'Mar Egeo',1],[654,621,'M A R   M E D I T E R R Á N E O',1],[585,120,'Mar Adriático',1]]
+ const labels=[[138,63,'Córcega'],[115,316,'Cerdeña'],[455,124,'ITALIA'],[823,168,'GRECIA'],[1034,312,'ASIA MENOR'],[107,522,'ÁFRICA'],[365,367,'Sicilia'],[921,525,'Creta'],[118,408,'Mar de Cerdeña',1],[248,318,'Mar Tirreno',1],[577,501,'Mar Jónico',1],[970,392,'Mar Egeo',1],[654,621,'M A R   M E D I T E R R Á N E O',1],[585,120,'Mar Adriático',1]]
  return '<svg class="seaMap" role="group" aria-label="Carta del Mediterráneo. Elige un número para conocer la escala." viewBox="0 0 1100 714"><defs><linearGradient id="depth" x2="0.35" y2="1"><stop stop-color="#164e54"/><stop offset="1" stop-color="#082f37"/></linearGradient><linearGradient id="terra" x2="0.7" y2="1"><stop stop-color="#e4bf81"/><stop offset=".54" stop-color="#f8e0ae"/><stop offset="1" stop-color="#c5a06c"/></linearGradient><path id="coast" fill-rule="evenodd" d="'+window.COSTA+'"/></defs><rect width="1100" height="714" fill="url(#depth)"/><g stroke="#c1dfce" opacity=".14" fill="none">'+lines+'</g><use href="#coast" stroke="#548e89" stroke-width="15" opacity=".25"/><use href="#coast" stroke="#80c2ab" stroke-width="6" opacity=".42"/><use href="#coast" stroke="#ffedbc" fill="url(#terra)" stroke-width="1.15"/>'+
  '<g class="seaNames">'+labels.map(([x,y,a,m])=>'<text x="'+x+'" y="'+y+'" class="'+(m?'pelagos':'landLabel')+'">'+a+'</text>').join('')+'</g>'+
  '<g class="legs" fill="none" stroke-linecap="round">'+seaLegs.map((d,i)=>{const near=sel>0?Math.min(sel,11)-1===i:i===0;return (!near&&mapMode==='leg')||mapMode==='none'?'':'<path d="'+d+'" stroke="#072c34" stroke-width="5" opacity=".54"/><path d="'+d+'" stroke="'+(near?'#fff5b9':st.done[i]?'#82e5bd':'#f4af59')+'" stroke-dasharray="'+(near?'10 6':'5 7')+'" stroke-width="'+(near?4:2.6)+'"/>'}).join('')+'</g>'+
@@ -278,7 +302,7 @@ function reading(){
  const g=current(),i=st.idx,es=st.lang==='es',clip=st.lang+(i+1),len=g.parts.length
  return '<div class="panel reader">'+
  titleBar('<h2>'+icon('BookOpenText',23)+' El pasaje</h2>','<div class="seg">'+['grc','es'].map((lang,idx)=>btn('lang:'+lang,idx?'Español':'Griego antiguo','','','aria-pressed="'+(st.lang===lang)+'"')).join('')+'</div>')+
- '<div class="audiobox"><div class="flex">'+btn('play',allText?'Escuchar todo':'Escuchar frase','Play','btn','id="play"')+ib('stop','Detener','Square')+'<label class="inline"><input id="loop" type="checkbox"> Repetir</label><select aria-label="Velocidad de lectura" id="speed">'+[.65,.8,1,1.15].map(t=>'<option value="'+t+'" '+(st.speed===t?'selected':'')+'>'+String(t).replace('.',',')+'×</option>').join('')+'</select><a class="ib" href="audio/'+clip+'.mp3" title="Descargar lectura completa en MP3" aria-label="Descargar lectura completa en MP3" download>'+icon('Download')+'</a></div>'+
+ '<div class="audiobox"><div class="flex">'+btn('play',allText?'Escuchar todo':'Escuchar frase','Play','btn','id="play"')+ib('stop','Detener','Square')+'<label class="inline"><input id="loop" type="checkbox"> Repetir</label><select aria-label="Velocidad de lectura" id="speed">'+[.65,.8,1,1.15].map(t=>'<option value="'+t+'" '+(st.speed===t?'selected':'')+'>'+String(t).replace('.',',')+'×</option>').join('')+'</select><a class="ib" href="audio/'+clip+'.mp3?v=atlas2" title="Descargar lectura completa en MP3" aria-label="Descargar lectura completa en MP3" download>'+icon('Download')+'</a></div>'+
  (es?'<label id="voiceSelector" hidden>Voz española <select id="native"></select><small>Las voces locales resaltan frases. La barra y la descarga corresponden al audio incluido.</small></label>':'')+'<div class="track"><input id="scrub" aria-label="Posición en el pasaje completo" type="range" min="0" max="1000" value="0"><span id="elapsed">0:00</span></div><small>Voz neuronal · '+(es?'Diego · Español':'Carmen · Griego antiguo · '+btn('book:0','Guía de pronunciación','','bare'))+'</small></div>'+
  '<div class="flex phraseNav">'+btn('alltext','Todo el texto','','chip','aria-pressed="'+allText+'"')+g.parts.map((_,j)=>btn('part:'+j,'Frase '+(j+1),'','chip','aria-pressed="'+(!allText&&sentence===j)+'"')).join('')+'</div>'+
  '<p class="tip">'+(es?'Escucha la traducción. Vuelve a «Griego antiguo» para analizar cada forma.':'Pulsa cualquier palabra para ver su lema, morfología, función y traducción.')+'</p>'+
@@ -295,9 +319,9 @@ function reading(){
 function wireReading(){
  enhanceTables()
  fillVoices();const scrub=$('#scrub');if(!scrub)return
- scrub.onchange=()=>{
+ scrub.onchange=async()=>{
    const fraction=Number(scrub.value)/1000,key=st.lang+(st.idx+1),timing=TIEMPOS[key],i=st.idx,lang=st.lang
-   let a=audio||new Audio('audio/'+key+'.mp3')
+   let a=audio||new Audio(await loadReading(key))
    const seek=()=>{if(page!=='etapa'||st.idx!==i||tab!=='leer'||lang!==st.lang||!Number.isFinite(a.duration))return
      const ms=Math.min(fraction,.999)*a.duration*1000
      if(!allText){allText=true;refreshReader()}
