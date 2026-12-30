@@ -51,7 +51,7 @@ dialog.addEventListener('cancel',e=>{e.preventDefault();closeModal()})
 dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX>=0){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}})
 function showFilm(){stopVoice();showModal('El regreso a Ítaca','<div class="film"><iframe width="960" height="540" title="La Odisea de Homero · El regreso a Ítaca, de Alejandro Güeto" src="https://www.youtube.com/embed/zzhNDKJjElw?rel=0&amp;hl=es&amp;playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'+titleBar('<p>Cortometraje de Alejandro Güeto · 21 min</p>',link(film,'Ver en YouTube','btn quiet')),'cinema')}
 function settings(){showModal('Cómo jugar','<ol class="steps"><li><b>Lee y escucha.</b> Abre cualquier etapa del mapa. Pulsa una palabra griega para consultar su análisis y guardarla.</li><li><b>Investiga.</b> Compara tu versión con la traducción, abre el comentario y consulta la biblioteca.</li><li><b>Resuelve.</b> Supera tres pruebas y abre el cerrojo. Atenea ofrece pistas y puedes volver al texto sin perder aciertos.</li><li><b>Regresa a Ítaca.</b> Las quince letras forman la última clave. Puedes practicar aparte en Juegos.</li></ol><p>'+ (cacheOK?'Tu avance se guarda en este navegador. En Cuaderno puedes descargar una copia y llevarla a otro equipo.':'El guardado local está bloqueado. Descarga una copia en Cuaderno antes de salir.')+'</p>'+btn('size',st.large?'Texto normal':'Ampliar texto','Type','btn quiet')+' '+btn('go:cuaderno','Mi cuaderno','NotebookPen'))}
-const about=()=>showModal('Fuentes y créditos','<p><b>La Odisea · El regreso a Ítaca</b><br>Un escape room de Alejandro Güeto para Griego de Bachillerato.</p><p>Los textos son adaptaciones escolares en prosa con formas épicas y áticas. Las quince etapas siguen el viaje en orden cronológico. El poema tiene veinticuatro cantos y comienza cuando el viaje ya está avanzado.</p><h3>Para leer a Homero</h3><ul><li>'+link('https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0012.tlg002.perseus-grc2/','Odisea en griego · Perseus')+'</li><li>'+link(playlist(0),'Texto griego · TITUS, Universidad de Fráncfort')+'</li><li>'+link('https://dcc.dickinson.edu/homer-odyssey/xix-361%E2%80%93404','Euriclea y la cicatriz · Dickinson College Commentaries')+'</li></ul><h3>Lecturas y recursos</h3><p>Las lecturas son síntesis de voz de <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a> en griego antiguo y español de España. Se han adaptado los sonidos al uso escolar erasmiano. La lectura griega es aproximada y puede diferir de la pronunciación de clase. Consulta la guía de sonidos en Biblioteca.</p><p>Portada creada con ChatGPT. Iconos de Lucide y tipos Noto. <a href="licencias.txt" target="_blank" rel="noopener">Licencias</a>.</p><p>Los datos del cuaderno se guardan en este dispositivo. El reproductor de YouTube solo se carga si abres la película.</p>')
+const about=()=>showModal('Fuentes y créditos','<p><b>La Odisea · El regreso a Ítaca</b><br>Un escape room de Alejandro Güeto para Griego de Bachillerato.</p><p>Los textos son adaptaciones escolares en prosa con formas épicas y áticas. Las quince etapas siguen el viaje en orden cronológico. El poema tiene veinticuatro cantos y comienza cuando el viaje ya está avanzado.</p><h3>Para leer a Homero</h3><ul><li>'+link('https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0012.tlg002.perseus-grc2/','Odisea en griego · Perseus')+'</li><li>'+link(playlist(0),'Texto griego · TITUS, Universidad de Fráncfort')+'</li><li>'+link('https://dcc.dickinson.edu/homer-odyssey/xix-361%E2%80%93404','Euriclea y la cicatriz · Dickinson College Commentaries')+'</li></ul><h3>Lecturas y recursos</h3><p>Lecturas neuronales con <a href="https://huggingface.co/KittenML/kitten-tts-2-mini" target="_blank" rel="noopener">Kitten TTS 2 Mini</a>. La voz Carmen interpreta una transcripción fonética del griego antiguo y Diego lee la traducción en español. Se han adaptado los sonidos al uso escolar erasmiano. La lectura griega es aproximada y puede diferir de la pronunciación de clase. Consulta la guía de sonidos en Biblioteca.</p><p>Portada y medallones creados con ChatGPT. Costas de <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Contorno simplificado de Panarea a partir de <a href="https://github.com/guglielmo/geojson-italy" target="_blank" rel="noopener">ISTAT / geojson-italy</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Iconos de Lucide y tipos Noto. <a href="licencias.txt" target="_blank" rel="noopener">Licencias</a>.</p><p>Los datos del cuaderno se guardan en este dispositivo. El reproductor de YouTube solo se carga si abres la película.</p>')
 let nativeVoice='',utter=null
 const spanishVoices=()=>window.speechSynthesis?.getVoices?.().filter(v=>v.localService&&/^es[-_]/i.test(v.lang)).sort((a,b)=>Number(b.lang==='es-ES')-Number(a.lang==='es-ES'))||[]
 function fillVoices(){
@@ -59,7 +59,7 @@ function fillVoices(){
  if(!selector)return
  const vs=spanishVoices()
  if(!vs.some(v=>v.voiceURI===nativeVoice))nativeVoice=''
- selector.innerHTML='<option value="">Incluida · con sincronización</option>'+vs.map(v=>'<option value="'+esc(v.voiceURI)+'" '+(v.voiceURI===nativeVoice?'selected':'')+'>'+esc(v.name)+' · '+esc(v.lang)+'</option>').join('')
+ selector.innerHTML='<option value="">Diego · audio sincronizado</option>'+vs.map(v=>'<option value="'+esc(v.voiceURI)+'" '+(v.voiceURI===nativeVoice?'selected':'')+'>'+esc(v.name)+' · '+esc(v.lang)+'</option>').join('')
  const wrapper=$('#voiceSelector')
  if(wrapper)wrapper.hidden=!vs.length
 }
@@ -82,27 +82,39 @@ function localRead(i,j,full,start=j){
 }
 let audio=null,playing=null,audioFrame=0,isolated=null,playToken=0
 const buffers=new Map()
-async function individual(key){
+function individual(key){return solo(byKey.get(key).w[0],key)}
+async function solo(form,key){
  stopVoice()
- const {i,j,k}=byKey.get(key), list=TIEMPOS['grc'+(i+1)], timings=list[j].words
- const src='audio/grc'+(i+1)+'.mp3',token=playToken,from=timings[k]/1000,end=(timings[k+1]??list[j+1]?.start??Infinity)/1000
+ const [i,from,to]=window.PALABRAS[form]
+ const src='audio/lex'+i+'.mp3',token=playToken
+ const clicked=document.activeElement
+ const clean=()=>{clicked?.classList.remove('listening')}
+ clicked?.classList.add('listening')
  try{
   synth ||= new (window.AudioContext||window.webkitAudioContext)()
   await synth.resume()
   if(!buffers.has(i)){
     const r=await fetch(src);if(!r.ok)throw Error()
     buffers.set(i,await synth.decodeAudioData(await r.arrayBuffer()))
+    if(buffers.size>3)buffers.delete(buffers.keys().next().value)
   }
-  if(playToken!==token)return
-  const buffer=buffers.get(i),start=Math.max(0,from-.004),duration=Math.min(buffer.duration,end)-start
+  if(playToken!==token){clean();return}
+  const buffer=buffers.get(i),start=from/1000,duration=(to-from)/1000
   const source=synth.createBufferSource(), gain=synth.createGain()
-  source.buffer=buffer;source.playbackRate.value=st.speed;source.connect(gain);gain.connect(synth.destination)
+  source.buffer=buffer;source.connect(gain);gain.connect(synth.destination)
   const t=synth.currentTime
-  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(1,t+.004)
-  gain.gain.setValueAtTime(1,t+duration/st.speed-.008);gain.gain.linearRampToValueAtTime(0,t+duration/st.speed)
-  isolated=source;source.onended=()=>{if(isolated===source)isolated=null}
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(1,t+.005)
+  gain.gain.setValueAtTime(1,t+duration-.009);gain.gain.linearRampToValueAtTime(0,t+duration)
+  isolated=source;source.onended=()=>{if(isolated===source)isolated=null;clean()}
   source.start(t,start,duration)
- }catch{if(playToken===token)hear(i,j,'grc',false,from*1000,end*1000)}
+ }catch{
+  clean();if(playToken!==token)return
+  const fallback=new Audio(src);audio=fallback
+  fallback.currentTime=from/1000
+  fallback.ontimeupdate=()=>{if(audio===fallback&&fallback.currentTime*1000>=to)stopVoice()}
+  fallback.onerror=()=>{if(audio===fallback)notify('No se pudo cargar la palabra. Revisa la conexión.')}
+  try{await fallback.play()}catch{if(audio===fallback)notify('Abre la página publicada para escuchar la palabra.')}
+ }
 }
 const time=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60))
 function paintAudio(){
@@ -127,52 +139,128 @@ async function hear(i,j,lang,full=false,start=null,stopAt=null){
  const fail=()=>{if(audio===a){stopVoice();notify('No se pudo iniciar el audio. Comprueba la conexión o abre el MP3.')}return false}
  a.onerror=fail
  playing.end=a.onended=()=>{if(a===audio){const again=$('#loop')?.checked;stopVoice();if(again&&!dialog.open)hear(i,j,lang,full)}}
- if(!full&&Number.isFinite(to))a.ontimeupdate=()=>{if(audio===a&&a.currentTime*1000>=to)playing.end()}
+ if(Number.isFinite(to))a.ontimeupdate=()=>{if(audio===a&&a.currentTime*1000>=to)playing.end()}
  try{a.currentTime=from/1000;await a.play();if(audio!==a)return false;updateMedia();paintAudio();return true}catch{return fail()}
 }
 function header(){
  const nav=[['inicio','Inicio','House'],['ruta','Travesía','Compass'],['juegos','Juegos','Gamepad2'],['biblioteca','Biblioteca','BookOpen'],['cuaderno','Cuaderno','NotebookPen']]
- const active=page==='etapa'||page==='final'?'ruta':['lexico','taller'].includes(page)?'biblioteca':page
+ const active=page==='etapa'||page==='final'?'ruta':['lexico','taller','monstruos'].includes(page)?'biblioteca':page
  $('#head').innerHTML='<div class="top frame"><button class="brand" data-a="go:inicio"><img alt="" src="lechuza.svg" width="38" height="38"> La Odisea</button><nav aria-label="Principal">'+nav.map(([a,b,c])=>btn('go:'+a,b,c,'navbtn',a===active?'aria-current="page"':'')).join('')+'</nav><div class="barTools">'+ib('size',st.large?'Texto normal':'Ampliar texto','Type')+ib('help','Cómo jugar','CircleHelp')+'</div></div>'
  document.documentElement.classList.toggle('large',st.large)
 }
 function go(name,keep=false){
  closeModal();stopVoice();if(arenaExit){arenaExit();arenaExit=null}
+ if(name==='cultura'){bookIndex=cultureIndex;subFilter='Cultura';bookSearch='';name='biblioteca'}
  page=name;header()
- if(!keep&&location.hash!=='#'+name){try{history.pushState(null,'','#'+name)}catch{ /* modo local */ }}
- const render={inicio:home,ruta:route,etapa:stage,juegos:arena,biblioteca:library,cuaderno:notes,lexico:lex,taller:lab,final:finish}
+ const routeId=page==='biblioteca'?(bookIndex===cultureIndex?'cultura':bookIndex===0?'biblioteca':'ficha-'+(bookIndex+1)):name
+ if(!keep&&location.hash!=='#'+routeId){try{history.pushState(null,'','#'+routeId)}catch{ /* modo local */ }}
+ const render={inicio:home,monstruos:pantheon,ruta:route,etapa:stage,juegos:arena,biblioteca:library,cuaderno:notes,lexico:lex,taller:lab,final:finish}
  if(!Object.hasOwn(render,page))page='inicio'
  main.innerHTML=render[page]()
  if(page==='juegos')arenaExit=window.abrirJuegos($('#arena'),levels,st.idx,notify,hear,stopVoice)
  if(page==='lexico')lexRows()
- if(page==='biblioteca')bookRows()
+ if(page==='biblioteca'){bookRows();enhanceTables()}
+ if(page==='monstruos')mythCards()
  if(page==='taller')labUpdate()
  if(page==='etapa')wireReading()
  document.title=page==='inicio'?'La Odisea · El regreso a Ítaca · Alejandro Güeto':($('h1',main)?.textContent||'La Odisea')+' · La Odisea de Alejandro Güeto'
  window.scrollTo(0,0);main.focus({preventScroll:true})
+ if(page==='biblioteca'&&bookIndex>0)$('#guidePage')?.scrollIntoView?.({block:'start'})
+ if(page==='ruta'||page==='etapa')mapView()
 }
 function progress(){return '<span class="progress"><span style="width:'+100*count()/n+'%"></span></span>'}
 function home(){
  const i=st.started&&!completed(st.idx)?st.idx:next(),fin=count()===n
- return '<section class="hero"><div class="frame"><div class="intro"><span class="over"><i></i> Escape room · Griego antiguo</span><h1>La Odisea</h1><p class="subtitle">El regreso a Ítaca</p><p class="lead">El mar te separa de casa. Descifra los mensajes de los dioses y consigue las quince letras que abren las puertas de Ítaca.</p><div class="flex">'+btn(fin?'go:final':'stage:'+i,(fin?'Volver a Ítaca':st.started?'Continuar el viaje':'Comenzar el viaje')+icon('ArrowRight'),'', 'btn gold')+btn('film','Ver película','CirclePlay','btn glass')+'</div><p class="signature">Una aventura de Alejandro Güeto</p></div></div></section>'+
- '<div class="frame homeBody"><div class="flex between"><div><div class="over">De Troya a Ítaca</div><h2>Tu travesía</h2></div>'+btn('go:ruta','Ver las 15 etapas '+icon('ArrowRight'),'','subtle')+'</div>'+
+ return '<section class="hero"><div class="frame"><div class="intro"><span class="over"><i></i> Escape room · Griego antiguo</span><h1>La Odisea</h1><p class="subtitle">El regreso a Ítaca</p><p class="lead">El mar te separa de casa. Descifra los mensajes de los dioses y consigue las quince letras que abren las puertas de Ítaca.</p><div class="flex">'+btn(fin?'go:final':st.started?'stage:'+i:'go:ruta',(fin?'Volver a Ítaca':st.started?'Continuar el viaje':'Comenzar el viaje')+icon('ArrowRight'),'', 'btn gold')+btn('film','Ver película','CirclePlay','btn glass')+'</div><p class="signature">Una aventura de Alejandro Güeto</p></div></div></section>'+
+ '<div class="frame homeBody"><div class="flex between"><div><div class="over">De Troya a Ítaca</div><h2>Tu travesía</h2></div>'+btn('go:ruta','Mapa y 15 etapas '+icon('ArrowRight'),'','subtle')+'</div>'+
  '<div class="shipLog">'+icon('Ship',36)+'<div>'+titleBar('<b>'+ (fin?'Las quince letras reunidas':(st.started?'Siguiente escala':'Punto de partida')+' · '+levels[i].place)+'</b>','<span>'+count()+' de 15</span>')+progress()+'</div></div>'+
- '<div class="homegrid">'+[['juegos','Gamepad2','Juegos','Entrena con seis juegos de lengua y memoria.'],['biblioteca','BookOpen','Biblioteca','Consulta los cuadros, la obra y sus personajes.'],['lexico','Languages','Analizador','Busca cualquier forma de los quince pasajes.'],['cuaderno','NotebookPen','Cuaderno','Reúne tus palabras, notas y reliquias.']].map(([a,b,c,d])=>'<button class="tile" data-a="go:'+a+'">'+icon(b,26)+'<span><b>'+c+'</b><small>'+d+'</small></span>'+icon('ChevronRight')+'</button>').join('')+'</div></div>'
+ '<div class="homegrid">'+[['juegos','Gamepad2','Juegos','Entrena con seis juegos de lengua y memoria.'],['biblioteca','BookOpen','Biblioteca','Explora los cuadros, la cultura y la guía de monstruos.'],['lexico','Languages','Analizador','Busca cualquier forma de los quince pasajes.'],['cuaderno','NotebookPen','Cuaderno','Reúne tus palabras, notas y reliquias.']].map(([a,b,c,d])=>'<button class="tile" data-a="go:'+a+'">'+icon(b,26)+'<span><b>'+c+'</b><small>'+d+'</small></span>'+icon('ChevronRight')+'</button>').join('')+'</div></div>'
+}
+const ports=[
+ ['Troya','Hisarlık, costa de Anatolia','Tras la toma de Troya, la flota zarpa hacia el sur. En el poema se detiene entre los cícones y el viento la desvía tras doblar el cabo Malea.',977,246,1010,202,'Troya'],
+ ['Lotófagos','Isla de Yerba, Túnez','Un fruto hace olvidar el regreso. Esta lectura mediterránea sitúa la tentación en la costa norteafricana.',210,635,268,620,'Lotófagos'],
+ ['Polifemo','Ladera oriental del Etna, Sicilia','El país de los cíclopes se ha relacionado con Sicilia. Odiseo convierte el nombre de «Nadie» en un medio de escapar.',415,387,354,422,'Polifemo'],
+ ['Eolia','Estrómboli, islas Eolias','La isla flotante de Eolo se ha buscado en este archipiélago volcánico. El odre abierto frustra el primer regreso a Ítaca.',426,321,384,294,'Eolia'],
+ ['Lestrigones','Estrecho de Bonifacio, Córcega','Los acantilados y el puerto estrecho recuerdan a la descripción del canto X. Solo se salva la nave que Odiseo dejó fuera.',123,155,167,119,'Lestrigones'],
+ ['Eea','Monte Circeo, Lacio','La tradición itálica vincula el promontorio con la isla de Circe. Aquí los compañeros pierden la figura humana.',320,164,293,119,'Eea'],
+ ['El Océano','Desembocadura del Aqueronte, Epiro','En el relato, Odiseo llega al confín del Océano. La asociación con el Aqueronte es una interpretación posterior. Después vuelve a Eea.',692,292,763,282,'El Océano'],
+ ['Sirenas','Entorno de Capri, Campania','Tras dejar a Circe por segunda vez, la nave se acerca al canto de las Sirenas. La tripulación rema con cera en los oídos.',377,208,322,234,'Sirenas'],
+ ['Escila y Caribdis','Estrecho de Mesina','El estrecho separa Sicilia y la península itálica. Tras superar el paso, los hombres desembarcan en Trinacia y sacrifican reses del Sol.',447,356,521,343,'Escila'],
+ ['Ogigia','Archipiélago de Malta','La identificación con Malta o Gozo es una entre varias. Calipso ofrece la inmortalidad a Odiseo, que sigue deseando su casa.',378,497,370,542,'Ogigia'],
+ ['Esqueria','Corfú, islas Jónicas','En el país de los feacios, vinculado tradicionalmente a Corfú, Nausícaa recibe al náufrago. Los feacios lo llevan dormido a Ítaca.',661,268,608,231,'Esqueria'],
+ ['Ítaca','Ítaca, islas Jónicas','El perro Argos reconoce al mendigo por lo que ve y oye. Las últimas cuatro etapas comparten isla y se eligen por separado.',701,348,704,406,'Ítaca'],
+ ['El palacio','Ítaca · el lavatorio','Euriclea reconoce una cicatriz. El punto representa la isla, no la ubicación arqueológica de un palacio.'],
+ ['El mégaron','Ítaca · la sala principal','La prueba del arco da paso al enfrentamiento con los pretendientes. El mégaron es la gran sala de la casa.'],
+ ['El olivo','Ítaca · el dormitorio','Penélope pone a prueba al forastero. La historia de un olivo y un lecho permite reconocer al marido.']
+]
+const seaLegs=[
+ 'M977 246 Q940 250 934 278 C930 344 881 383 845 453 S809 528 744 542 Q515 595 337 564 Q215 554 210 635',
+ 'M210 635 Q269 522 306 488 C369 450 493 479 415 387',
+ 'M415 387 Q463 352 426 321',
+ 'M426 321 C335 340 234 224 123 155',
+ 'M123 155 Q248 200 320 164',
+ 'M320 164 C344 230 422 307 440 359 C447 502 596 460 692 292',
+ 'M692 292 C582 401 463 495 442 365 Q437 259 377 208',
+ 'M377 208 Q404 258 447 356',
+ 'M447 356 Q481 461 378 497',
+ 'M378 497 C477 498 610 483 661 268',
+ 'M661 268 Q667 354 701 348'
+]
+let zoomMap=1, mapIndex=0, mapMode='all'
+const portInfo=i=>i===0?'Yacimiento de Troya':i>=11?'Isla de referencia':'Localización propuesta'
+function chartDrawing(sel){
+ const portsSVG=ports.slice(0,12).map(([name,place,story,x,y,u,v,short],i)=>{
+  const last=i===11,active=last?sel>=i:sel===i
+  const side=[0,1,6,8].includes(i)?1:[2,3,7,10].includes(i)?-1:0
+  const ty=side?v+6:v+(i===11?42:-29)
+  const done=last?st.done.slice(11).every(Boolean):st.done[i]
+  return '<g role="button" class="pin '+(active?'atPort ':'')+(done?'sailDone':'')+'" tabindex="0" aria-label="'+(last?'Etapas 12 a 15 · Ítaca':'Etapa '+(i+1)+' · '+name)+'" aria-pressed="'+active+'" data-a="port:'+i+'"><title>'+name+' · '+place+'</title><path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="#662f1d" stroke-width="2.6"/><path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="#ffe0a6" stroke-width="1.25"/><circle cx="'+x+'" cy="'+y+'" r="5" class="pinPoint"/><circle class="pinTarget" cx="'+u+'" cy="'+v+'" r="27"/><circle class="pinFace" cx="'+u+'" cy="'+v+'" r="'+(last?25:20)+'"/><text x="'+u+'" y="'+(v+6)+'" class="pinNum">'+(last?'12–15':i+1)+'</text><text x="'+(u+side*28)+'" y="'+ty+'" text-anchor="'+(side===1?'start':side===-1?'end':'middle')+'" class="pinLabel">'+short+'</text></g>'
+ }).join('')
+ let lines=''
+ for(let i=0;i<12;i++)lines+='<path d="M'+(15+i*100)+' 0v714"/>'
+ for(let i=0;i<6;i++)lines+='<path d="M0 '+(51+i*128)+'h1100"/>'
+ const labels=[[138,63,'Córcega'],[115,316,'Cerdeña'],[455,124,'ITALIA'],[823,168,'GRECIA'],[1034,312,'ASIA MENOR'],[107,522,'ÁFRICA'],[365,367,'Sicilia'],[921,525,'Creta'],[118,408,'Mar de Cerdeña',1],[291,297,'Mar Tirreno',1],[587,416,'Mar Jónico',1],[932,351,'Mar Egeo',1],[654,621,'M A R   M E D I T E R R Á N E O',1],[585,120,'Mar Adriático',1]]
+ return '<svg class="seaMap" role="group" aria-label="Carta del Mediterráneo. Elige un número para conocer la escala." viewBox="0 0 1100 714"><defs><linearGradient id="depth" x2="0.35" y2="1"><stop stop-color="#164e54"/><stop offset="1" stop-color="#082f37"/></linearGradient><linearGradient id="terra" x2="0.7" y2="1"><stop stop-color="#e4bf81"/><stop offset=".54" stop-color="#f8e0ae"/><stop offset="1" stop-color="#c5a06c"/></linearGradient><path id="coast" fill-rule="evenodd" d="'+window.COSTA+'"/></defs><rect width="1100" height="714" fill="url(#depth)"/><g stroke="#c1dfce" opacity=".14" fill="none">'+lines+'</g><use href="#coast" stroke="#548e89" stroke-width="15" opacity=".25"/><use href="#coast" stroke="#80c2ab" stroke-width="6" opacity=".42"/><use href="#coast" stroke="#ffedbc" fill="url(#terra)" stroke-width="1.15"/>'+
+ '<g class="seaNames">'+labels.map(([x,y,a,m])=>'<text x="'+x+'" y="'+y+'" class="'+(m?'pelagos':'landLabel')+'">'+a+'</text>').join('')+'</g>'+
+ '<g class="legs" fill="none" stroke-linecap="round">'+seaLegs.map((d,i)=>{const near=sel>0?Math.min(sel,11)-1===i:i===0;return (!near&&mapMode==='leg')||mapMode==='none'?'':'<path d="'+d+'" stroke="#072c34" stroke-width="5" opacity=".54"/><path d="'+d+'" stroke="'+(near?'#fff5b9':st.done[i]?'#82e5bd':'#f4af59')+'" stroke-dasharray="'+(near?'10 6':'5 7')+'" stroke-width="'+(near?4:2.6)+'"/>'}).join('')+'</g>'+
+ '<g transform="translate(1012 607)" fill="#f3ce83" text-anchor="middle"><circle r="33" fill="none" stroke="currentColor"/><path d="M0-46 6-7 40 0 6 6 0 39 -6 6 -40 0 -6-7Z"/><path fill="#183c3d" d="M0-40 0 0 6-6ZM36 0 0 0 6 6ZM0 36 0 0 -6 6ZM-36 0 0 0 -6-6Z"/><text y="-52" font-weight="700">N</text></g>'+portsSVG+'</svg>'
+}
+function portPanel(i){
+ const g=levels[i],p=ports[i]
+ return '<div class="portTitle">'+titleBar('<span class="over">Etapa '+num(i)+' / 15</span>','<div class="flex">'+ib('port:'+((i+14)%15),'Escala anterior','ChevronLeft')+ib('port:'+((i+1)%15),'Escala siguiente','ChevronRight')+'</div>')+
+ '<h3>'+p[0]+'</h3><b>'+p[1]+'</b><small>'+portInfo(i)+' · Canto '+g.ref+'</small></div><p>'+p[2]+'</p>'+
+ (i>=11?'<div class="flex portsEnd">'+levels.slice(11).map((l,k)=>btn('port:'+(k+11),k+12+' · '+l.place,'','chip','aria-pressed="'+(k+11===i)+'"')).join('')+'</div>':'')+
+ '<div class="portActions">'+btn(page==='etapa'&&st.idx===i?'readHere':'stage:'+i,(page==='etapa'&&st.idx===i?'Ir a la lectura':completed(i)?'Repasar etapa':'Entrar en la etapa')+icon('ArrowRight'),'', 'btn gold')+btn('stageMitos:'+i,'Personajes','Amphora','subtle')+'</div>'
 }
 function compass(){
- let path='',dots=''
- levels.forEach((g,i)=>{
-  const row=Math.floor(i/5),col=i%5,x=92+(row%2?4-col:col)*193,y=68+row*130+(i%2?18:-3)
-  path+=(i?' L':'M')+x+' '+y
-  const cls=st.done[i]?'cleared':st.idx===i?'now':''
-  dots+='<g class="'+cls+'" role="button" tabindex="0" data-a="stage:'+i+'" aria-label="Etapa '+(i+1)+' · '+g.place+'"><circle cx="'+x+'" cy="'+y+'" r="25"/><text x="'+x+'" y="'+(y+6)+'">'+(completed(i)?'✓':num(i))+'</text><text x="'+x+'" y="'+(y+50)+'" class="location">'+g.place+'</text></g>'
- })
- return '<svg class="map" viewBox="0 0 956 407" aria-label="Mapa narrativo de las quince etapas"><defs><pattern id="waves" width="38" height="22" patternUnits="userSpaceOnUse"><path d="M1 11q9-8 18 0t18 0" fill="none" stroke="#92c8bd" opacity=".14"/></pattern></defs><rect width="100%" height="100%" fill="url(#waves)"/><path d="'+path+'" stroke="#e8bd71" stroke-width="2" fill="none" stroke-dasharray="4 7" />'+dots+'</svg>'
+ mapIndex=page==='etapa'||st.started&&!completed(st.idx)?st.idx:next();zoomMap=1;mapMode='all'
+ return '<div class="atlas"><div class="chartTools">'+
+ '<div class="flex">'+ib('zoom:down','Alejar mapa','Minus')+btn('zoom:fit','Vista general','Map','subtle')+ib('zoom:up','Acercar mapa','Plus')+'</div><select aria-label="Mostrar recorrido" id="legMode"><option value="all">Todo el viaje</option><option value="leg">Tramo seleccionado</option><option value="none">Solo lugares</option></select>'+btn('bigChart','Ampliar','Maximize','subtle','aria-pressed="false"')+'</div>'+
+ '<div class="marineGrid"><div class="seaPan" tabindex="0" aria-label="Mapa del Mediterráneo. Usa el zoom y desplázate para explorar."><div class="chartArt">'+chartDrawing(mapIndex)+'</div></div><div class="portInfo" aria-live="polite">'+portPanel(mapIndex)+'</div></div>'+
+ '<div class="atlasNote"><span>'+icon('MapPin',16)+' Los puntos marcan lugares reales. La travesía es una interpretación del poema. Las líneas indican el orden de los episodios.</span>'+link('https://www.naturalearthdata.com/','Natural Earth')+'</div></div>'
+}
+function mapView(which){
+ const panel=$('.seaPan'),art=$('.chartArt')
+ if(!panel||!art)return
+ if(which==='fit')zoomMap=1
+ if(which==='up')zoomMap=Math.min(4,zoomMap*1.5)
+ if(which==='down')zoomMap=Math.max(1,zoomMap/1.5)
+ art.style.width=zoomMap*100+'%'
+ const p=ports[Math.min(mapIndex,11)]
+ panel.scrollLeft=art.offsetWidth*p[5]/1100-panel.clientWidth/2
+ panel.scrollTop=art.offsetHeight*p[6]/714-panel.clientHeight/2
+}
+function drawPort(i,focus){
+ if(!ports[i])return
+ mapIndex=i;$('.chartArt').innerHTML=chartDrawing(i)
+ $('.portInfo').innerHTML=portPanel(i);mapView()
+ if(focus?.classList.contains('pin'))$('[data-a="port:'+Math.min(i,11)+'"]',main)?.focus({preventScroll:true})
+ else if(focus?.getAttribute('aria-label'))$$('.portTitle button').find(b=>b.getAttribute('aria-label')===focus.getAttribute('aria-label'))?.focus({preventScroll:true})
 }
 function route(){
- return '<section class="frame inner">'+head('El mapa del viaje','De Troya a Ítaca','Elige la etapa que quieras. En cada puerto conseguirás una reliquia y una letra de la clave final.')+
- titleBar('<div class="count">'+icon('KeyRound')+count()+' de 15 cerrojos abiertos</div>',btn(count()===n?'go:final':'stage:'+next(),count()===n?'Abrir la puerta':'Siguiente etapa '+icon('ArrowRight'),'','btn'))+
- compass()+'<div class="routeList">'+levels.map((g,i)=>'<button data-a="stage:'+i+'" class="tile '+(st.done[i]?'complete':'')+'">'+icon(g.icon,26)+'<span><small>'+num(i)+' · '+g.place+'</small><b>'+g.title+'</b><small>'+(completed(i)?'Completada · Letra '+locks[i].sign:g.topic)+'</small></span>'+icon(completed(i)?'CircleCheck':'ChevronRight')+'</button>').join('')+'</div></section>'
+ return '<section class="frame inner">'+titleBar('<h1>De Troya a Ítaca</h1>','<span class="count">'+icon('KeyRound')+count()+' de 15 cerrojos abiertos</span>')+
+ '<p>Pulsa una escala en el mapa para situar el episodio y entrar. Las cuatro últimas etapas transcurren en Ítaca.</p>'+(count()===n?btn('go:final','Abrir la puerta','KeyRound'):'')+
+ compass()+'<h2 class="ttlSteps">Las quince etapas</h2><div class="routeList">'+levels.map((g,i)=>'<button data-a="stage:'+i+'" class="tile '+(st.done[i]?'complete':'')+'">'+icon(g.icon,26)+'<span><small>'+num(i)+' · '+g.place+'</small><b>'+g.title+'</b><small>'+(completed(i)?'Completada · Letra '+locks[i].sign:g.topic)+'</small></span>'+icon(completed(i)?'CircleCheck':'ChevronRight')+'</button>').join('')+'</div></section>'
 }
 function openStage(i){
  if(!levels[i])return
@@ -191,7 +279,7 @@ function reading(){
  return '<div class="panel reader">'+
  titleBar('<h2>'+icon('BookOpenText',23)+' El pasaje</h2>','<div class="seg">'+['grc','es'].map((lang,idx)=>btn('lang:'+lang,idx?'Español':'Griego antiguo','','','aria-pressed="'+(st.lang===lang)+'"')).join('')+'</div>')+
  '<div class="audiobox"><div class="flex">'+btn('play',allText?'Escuchar todo':'Escuchar frase','Play','btn','id="play"')+ib('stop','Detener','Square')+'<label class="inline"><input id="loop" type="checkbox"> Repetir</label><select aria-label="Velocidad de lectura" id="speed">'+[.65,.8,1,1.15].map(t=>'<option value="'+t+'" '+(st.speed===t?'selected':'')+'>'+String(t).replace('.',',')+'×</option>').join('')+'</select><a class="ib" href="audio/'+clip+'.mp3" title="Descargar lectura completa en MP3" aria-label="Descargar lectura completa en MP3" download>'+icon('Download')+'</a></div>'+
- (es?'<label id="voiceSelector" hidden>Voz española <select id="native"></select><small>Las voces locales resaltan frases. La barra y la descarga corresponden al audio incluido.</small></label>':'')+'<div class="track"><input id="scrub" aria-label="Posición en el pasaje completo" type="range" min="0" max="1000" value="0"><span id="elapsed">0:00</span></div><small>Lectura sintética · '+(es?'Español de España':'Griego antiguo · '+btn('book:0','Guía de pronunciación','','bare'))+'</small></div>'+
+ (es?'<label id="voiceSelector" hidden>Voz española <select id="native"></select><small>Las voces locales resaltan frases. La barra y la descarga corresponden al audio incluido.</small></label>':'')+'<div class="track"><input id="scrub" aria-label="Posición en el pasaje completo" type="range" min="0" max="1000" value="0"><span id="elapsed">0:00</span></div><small>Voz neuronal · '+(es?'Diego · Español':'Carmen · Griego antiguo · '+btn('book:0','Guía de pronunciación','','bare'))+'</small></div>'+
  '<div class="flex phraseNav">'+btn('alltext','Todo el texto','','chip','aria-pressed="'+allText+'"')+g.parts.map((_,j)=>btn('part:'+j,'Frase '+(j+1),'','chip','aria-pressed="'+(!allText&&sentence===j)+'"')).join('')+'</div>'+
  '<p class="tip">'+(es?'Escucha la traducción. Vuelve a «Griego antiguo» para analizar cada forma.':'Pulsa cualquier palabra para ver su lema, morfología, función y traducción.')+'</p>'+
  g.parts.map((p,j)=>{
@@ -205,6 +293,7 @@ function reading(){
  '<div class="rowFoot">'+(sentence>0&&!allText?btn('part:'+(sentence-1),'Anterior','ArrowLeft','subtle'):'<span></span>')+(!allText&&sentence<len-1?btn('part:'+(sentence+1),'Siguiente frase '+icon('ArrowRight')):btn('tab:reto',completed(i)?'Ver solución y reliquia':'Ir a las pruebas '+icon('ArrowRight'),'','btn gold'))+'</div></div>'
 }
 function wireReading(){
+ enhanceTables()
  fillVoices();const scrub=$('#scrub');if(!scrub)return
  scrub.onchange=()=>{
    const fraction=Number(scrub.value)/1000,key=st.lang+(st.idx+1),timing=TIEMPOS[key],i=st.idx,lang=st.lang
@@ -227,12 +316,13 @@ function refreshReader(focus){
 const navStage=(v,t,ic)=>btn('tab:'+v,t,ic,'sectionBtn','aria-pressed="'+(tab===v)+'"')
 function stage(){
  const i=st.idx,g=levels[i]
- return '<section class="frame inner stage">'+titleBar(btn('go:ruta','Mapa del viaje','ChevronLeft','subtle'),'<div class="flex">'+btn('film','Película','CirclePlay','subtle')+btn('print:sheet','Ficha de aula','Printer','subtle')+'</div>')+
+ return '<section class="frame inner stage">'+titleBar(btn('go:ruta','Todas las etapas','ChevronLeft','subtle'),'<div class="flex">'+btn('film','Película','CirclePlay','subtle')+btn('print:sheet','Ficha de aula','Printer','subtle')+'</div>')+
+ '<details class="stageMap" open><summary>'+icon('Map')+' Mapa del viaje · '+g.place+'</summary>'+compass()+'</details>'+ 
  '<div class="stageBanner"><div><div class="over">Etapa '+num(i)+' / 15 · '+g.place+'</div><h1>'+g.title+'</h1><p>'+g.intro+'</p></div><div class="medal">'+icon(g.icon,61)+'</div></div>'+
  '<div class="sectionNav">'+navStage('leer','Lectura','Headphones')+navStage('reto','Pruebas · '+st.answers[i]+'/3','KeyRound')+navStage('nota','Cuaderno','NotebookPen')+'</div>'+
  '<div class="columns"><div id="stageContent">'+(tab==='leer'?reading():tab==='reto'?challenge():journal(i))+'</div>'+
  '<aside><div class="panel athena"><div class="flex"><img src="lechuza.svg" width="32" height="32" alt=""><h3>Consejo de Atenea</h3></div><p>'+g.athena+'</p>'+btn('focus','Ver la explicación','Lightbulb','btn glass')+'</div>'+
- '<div class="panel more"><div class="over">Para investigar</div><h3>'+g.topic+'</h3>'+btn('related','Consultar la biblioteca','Library','subtle')+btn('stagelex','Vocabulario del pasaje','Languages','subtle')+'<hr><small>Adaptación escolar · Canto '+g.ref+'</small>'+link(playlist(i),'Leer el canto original')+'</div>'+
+ '<div class="panel more"><div class="over">Para investigar</div><h3>'+g.topic+'</h3>'+btn('related','Consultar la biblioteca','Library','subtle')+btn('stagelex','Vocabulario del pasaje','Languages','subtle')+btn('stageMitos:'+i,'Monstruos y personajes','Amphora','subtle')+btn('go:cultura','Contexto cultural','Landmark','subtle')+'<hr><small>Adaptación escolar · Canto '+g.ref+'</small>'+link(playlist(i),'Leer el canto original')+'</div>'+
  '<div class="panel more">'+titleBar('<b>Clave de Ítaca</b>',icon('KeyRound'))+letters()+'<small>'+count()+' de 15 letras recuperadas</small></div></aside></div></section>'
 }
 const letters=()=>'<div class="letters" aria-label="Letras obtenidas">'+locks.map((z,i)=>'<span class="'+(completed(i)?'got':'')+'">'+(completed(i)?z.sign:'·')+'</span>').join('')+'</div>'
@@ -281,7 +371,7 @@ function finish(){
 }
 function arena(){return '<section class="frame inner">'+head('Práctica libre','Juegos de entrenamiento','Entrena con una etapa o mezcla todo el viaje. Tus resultados aquí no cambian los cerrojos de la aventura.')+'<div id="arena"></div></section>'}
 function resources(){
- return '<div class="sectionNav">'+[['biblioteca','Guía','Library'],['lexico','Analizador','Languages'],['taller','Taller','Wrench']].map(([a,b,c])=>btn('go:'+a,b,c,'sectionBtn','aria-pressed="'+(page===a)+'"')).join('')+'</div>'
+ return '<div class="sectionNav bookTabs">'+[['biblioteca','Guía','Library'],['monstruos','Monstruos y divinidades','Amphora'],['cultura','Cultura','Landmark'],['lexico','Analizador','Languages'],['taller','Taller','Wrench']].map(([a,b,c])=>btn('go:'+a,b,c,'sectionBtn','aria-pressed="'+((page==='biblioteca'&&guide[bookIndex].tag==='Cultura'?'cultura':page)===a)+'"')).join('')+'</div>'
 }
 function backTo(){return st.started?btn('go:etapa','Volver a '+current().place,'ArrowLeft','subtle'):btn('go:ruta','Mapa de etapas','Map','subtle')}
 function sampleSounds(){
@@ -291,14 +381,122 @@ function sampleSounds(){
    return item?btn('isolate:'+item.key,'<span lang="grc">'+w+'</span> · '+label,'Volume2','chip'):''
  }).join('')+'</div><hr>'
 }
+const myth=window.MITOS
+const cultureIndex=guide.findIndex(f=>f.tag==='Cultura')
+let subFilter='',myFilter='Todos',myQuery='',myStage=-1
+const badges=['Monstruos','Divinidades','Otros seres']
+const medallion=i=>'<span class="seal" aria-hidden="true" style="background-position:'+([1.51,25.61,49.94,74.13,98.61][i%5])+'% '+([1.3,25.7,50,74.1,98.5][Math.floor(i/5)])+'%"></span>'
+const categoryName=tag=>tag==='Otros seres'?'Héroes, pueblos y otros seres':tag
+const jumpStages=numbers=>'<div class="flex">'+numbers.map(n=>btn('stage:'+(n-1),pad(n)+' · '+levels[n-1].place,'','chip')).join('')+'</div>'
+const lightbox=(i)=>{
+ const f=myth[i]
+ const book=f.ref.split(',')[0].trim()
+ const x='I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI XXII XXIII XXIV'.split(' ').indexOf(book)+1
+ const list=myMatches(),pos=list.indexOf(i)
+ const nav=pos>=0&&list.length>1?titleBar(btn('myth:'+list[(pos+list.length-1)%list.length],'Anterior','ChevronLeft','subtle'),btn('myth:'+list[(pos+1)%list.length],'Siguiente '+icon('ChevronRight'),'','subtle')):''
+ showModal(f.name,'<div class="faceTitle">'+medallion(i)+'<div><div class="over">'+categoryName(f.type)+'</div><div class="flex"><span class="greek" lang="grc">'+f.gr+'</span>'+ib('sayName:'+i,'Oír '+f.name+' en griego antiguo','Volume2')+'</div><small>Odisea · '+f.ref+'</small></div></div><h3>'+f.trait+'</h3><p>'+f.story+'</p><p class="keyFact">'+f.meaning+'</p><details><summary>'+f.question+'</summary><p>'+f.answer+'</p></details>'+link('https://homer.johnhboyer.com/odyssey/book/'+x+'/','Leer el canto '+book+' en griego')+'<h3>En la travesía</h3>'+jumpStages(f.stages)+'<hr>'+nav,'mythModal',stopVoice)
+ dialog.scrollTop=0
+}
+function myMatches(){
+ const q=norm(myQuery)
+ return myth.flatMap((f,i)=> (myFilter==='Todos'||f.type===myFilter)&&(myStage<0||f.stages.includes(myStage+1))&&norm([f.name,f.gr,f.trait,f.story,f.meaning,f.question,f.answer].join(' ')).includes(q)?[i]:[])
+}
+function mythCards(){
+ const ids=myMatches()
+ $('#myTotal').textContent=ids.length+' de '+myth.length
+ $('#cabinet').innerHTML=ids.map(i=>{const f=myth[i];return '<button class="portrait" data-a="myth:'+i+'">'+medallion(i)+'<span><small>'+f.ref.split(',')[0]+' · '+(f.type==='Otros seres'?'Personajes':f.type)+'</small><b>'+f.name+'</b><span lang="grc">'+f.gr+'</span><span class="storyLine">'+f.trait+'</span></span>'+icon('ChevronRight')+'</button>'}).join('')||'<p>No hay resultados para estos filtros. '+btn('allMitos','Ver toda la galería','','bare')+'</p>'
+}
+function pantheon(){
+ return '<section class="frame inner">'+titleBar('<h1>Monstruos y divinidades</h1>',backTo())+resources()+
+ '<div class="flex between"><p>Abre cada medallón para escuchar el nombre griego y descubrir qué sucede en el poema.</p>'+btn('print:myths','Imprimir galería','Printer','subtle')+'</div>'+
+ '<div class="myControls"><div class="flex">'+['Todos',...badges].map(v=>btn('myFilter:'+v,categoryName(v),'','chip','aria-pressed="'+(v===myFilter)+'"')).join('')+'</div>'+
+ '<div class="flex"><input type="search" id="myQuery" aria-label="Buscar en la galería" placeholder="Polifemo, Ἀθήνη…" value="'+esc(myQuery)+'"><select id="myStage" aria-label="Filtrar por etapa"><option value="-1">Todas las etapas</option>'+levels.map((f,i)=>'<option value="'+i+'" '+(i===myStage?'selected':'')+'>'+num(i)+' · '+f.place+'</option>').join('')+'</select><small aria-live="polite" id="myTotal"></small></div></div><div id="cabinet"></div><p class="sourceLine">Los medallones son símbolos de los episodios. '+link('https://www.metmuseum.org/exhibitions/listings/2018/dangerous-beauty/exhibition-gallery','Las Sirenas en el arte antiguo · The Met')+'</p></section>'
+}
+const contentsIndex=guide.map(v=>norm(v.tag+' '+v.title+' '+v.html.replace(/<[^>]*>/g,'')))
+const chapterTopics=['Todo','Lengua','Gramática','Verbos','Sintaxis','Literatura','Cultura']
 function library(){
- const b=guide[bookIndex]
- return '<section class="frame inner">'+titleBar('<h1>Biblioteca</h1>',backTo())+resources()+
- '<div class="libraryGrid"><aside class="panel bookmenu"><label for="bkfind">Buscar en las '+guide.length+' fichas</label><input id="bkfind" type="search" value="'+esc(bookSearch)+'" placeholder="Aoristo, Penélope…"><div id="bookList"></div></aside>'+
- '<article class="panel paper" id="guidePage">'+titleBar('<div class="over">'+b.tag+' · Ficha '+num(bookIndex)+'</div>',ib('print:book','Imprimir ficha','Printer'))+'<h2>'+b.title+'</h2>'+(bookIndex===0?sampleSounds():'')+b.html+'<hr><h3>Practica con un pasaje</h3><div class="flex">'+b.stages.map(num=>btn('stage:'+(num-1),levels[num-1].place,'','chip')).join('')+'</div></article></div></section>'
+ const b=guide[bookIndex],culture=b.tag==='Cultura',parts=b.html.split('<h3>').slice(1).map(s=>s.split('</h3>')[0])
+ const toc=parts.length<2?'':'<details class="contents"><summary>En esta ficha · '+parts.length+' apartados</summary>'+parts.map((h,k)=>btn('jump:'+k,h,'ArrowDown','subtle')).join('')+'</details>'
+ const keys=[...new Set(b.html.match(/[\u0370-\u03ff\u1f00-\u1fff]+/gu)||[])].filter(w=>window.PALABRAS[w]&&w.length>2).sort((a,b)=>b.length-a.length).slice(0,7)
+ const speech=bookIndex!==0&&keys.length?'<hr><h3>Vocabulario para escuchar</h3><div class="flex">'+keys.map(w=>btn('sample:'+w,'<span lang="grc">'+w+'</span>','Volume2','chip')).join('')+'</div>':''
+ return '<section class="frame inner archives"><div class="libHead"><div class="over">La Odisea · Guía de estudio</div><h1>Biblioteca</h1><p>'+guide.length+' fichas de lengua, literatura y cultura griega</p><div class="flex">'+btn('go:monstruos','Monstruos y divinidades','Amphora','btn gold')+btn('go:cultura','Cultura','Landmark','btn glass')+'</div></div>'+resources()+
+ '<div class="libraryGrid"><aside class="panel bookmenu" id="indexGuide"><label for="bkfind">Buscar en la guía</label><input id="bkfind" type="search" value="'+esc(bookSearch)+'" placeholder="Aoristo, Penélope…"><select id="topics" aria-label="Filtrar fichas por tema">'+chapterTopics.map((t,i)=>'<option value="'+(i?t:'')+'" '+((subFilter||'Todo')===t?'selected':'')+'>'+(i?t:'Todos los temas')+'</option>').join('')+'</select><div id="bookList"></div></aside>'+
+ '<article class="panel paper" id="guidePage">'+titleBar('<div class="over">'+b.tag+' · Ficha '+num(bookIndex)+'</div>','<div class="flex">'+ib('indexGuide','Volver al índice','List')+ib('print:book','Imprimir ficha','Printer')+'</div>')+'<h2>'+b.title+'</h2>'+toc+(bookIndex===0?sampleSounds():'')+'<div class="lesson">'+b.html+'</div>'+speech+'<hr><h3>Practica con un pasaje</h3>'+jumpStages(b.stages)+
+ '<hr>'+titleBar(bookIndex?btn('book:'+(bookIndex-1),'Ficha anterior','ChevronLeft','subtle'):'<span></span>',bookIndex<guide.length-1?btn('book:'+(bookIndex+1),'Ficha siguiente '+icon('ChevronRight'),'','subtle'):btn('indexGuide','Índice','List','subtle'))+
+ '</article></div><div class="flex between">'+backTo()+btn('go:monstruos','Monstruos y divinidades','Amphora','subtle')+'</div></section>'
 }
 function bookRows(){
- $('#bookList').innerHTML=guide.map((f,j)=>norm(f.tag+' '+f.title+' '+f.html.replace(/<[^>]*>/g,' ')).includes(norm(bookSearch))?btn('book:'+j,'<small>'+num(j)+'</small>'+f.title,'','chapter','aria-pressed="'+(bookIndex===j)+'"'):'').join('')||'<p>Sin coincidencias. Prueba con un solo término.</p>'
+ const q=norm(bookSearch),list=$('#bookList')
+ list.innerHTML=chapterTopics.slice(1).map(tag=>{
+  if(subFilter&&subFilter!==tag)return ''
+  const set=guide.map((f,j)=>f.tag===tag&&contentsIndex[j].includes(q)?btn('book:'+j,'<small>'+num(j)+'</small>'+f.title,'','chapter','aria-pressed="'+(bookIndex===j)+'"'):'').join('')
+  return set?'<div class="topicName">'+tag+'</div>'+set:''
+ }).join('')||'<p>Sin coincidencias. '+btn('allBooks','Ver todo','','bare')+'</p>'
+ const row=$('.chapter[aria-pressed="true"]',list)
+ if(row&&row.offsetTop>list.clientHeight)list.scrollTop=row.offsetTop-list.clientHeight*.35
+}
+function enhanceTables(){
+ $$('.lesson .scroll,.reader .scroll').forEach((scroll,k)=>{
+  if(scroll.dataset.ready)return
+  scroll.dataset.ready='true'
+  const table=$('table',scroll),cols=$$('thead th',table)
+  const isFlex=/^(Caso|Persona|Tiempo|Modo|Número|Forma verbal|Género|Voz)/i.test(cols[0].textContent)
+  if(isFlex)table.classList.add('forms')
+  const h=scroll.previousElementSibling
+  const label=h?.matches('h3')?h.textContent:'Cuadro '+(k+1)
+  scroll.setAttribute('role','region');scroll.setAttribute('aria-label',label);scroll.tabIndex=0
+  const box=document.createElement('div')
+  box.className='tableBox'
+  scroll.before(box)
+  box.innerHTML='<div class="tableTools"><span>'+icon('Table2',17)+' '+(k+1)+'</span>'+(table.querySelector('.ending')?'<span class="morpheme"><b>Tema</b> + <b>terminación</b></span>':'')+btn('mask','Practicar','Eye','subtle')+btn('cards','Tarjetas','LayoutGrid','subtle')+ib('enlarge','Ampliar cuadro','Maximize')+'</div>'
+  box.append(scroll)
+  const cells=$$('tbody td',table)
+  cells.forEach(td=>{
+   const label=cols[td.cellIndex].textContent
+   td.setAttribute('data-heading',label)
+   if(!td.querySelector('span')&&/^[\u0370-\u03ff\u1f00-\u1fff \-,()/·.]+$/u.test(td.textContent))td.classList.add('greekCell')
+   const val=document.createElement('span');val.className='cellValue';while(td.firstChild)val.append(td.firstChild);td.append(val)
+  })
+  if(window.matchMedia?.('(max-width:640px)').matches&&cols.length>=4)toggleCards(box,true)
+ })
+}
+function maskTable(box,on){
+ box.classList.toggle('practice',on)
+ const b=$('[data-a="mask"]',box)
+ b.setAttribute('aria-pressed',String(on));b.innerHTML=icon('Eye')+(on?'Mostrar todo':'Practicar')
+ for(const td of $$('tbody td',box)){
+  if(on){
+   const wrap=document.createElement('span');wrap.className='maskedValue';wrap.hidden=true
+   while(td.firstChild)wrap.append(td.firstChild)
+   td.append(wrap)
+   const t='Descubrir '+td.dataset.heading+' · '+td.parentElement.cells[0].textContent
+   td.insertAdjacentHTML('beforeend',btn('showCell','<span class="sr">'+esc(t)+'</span>?','','mystery'))
+  }else{
+   const wrap=$('.maskedValue',td)
+   $('.mystery',td)?.remove()
+   if(wrap)wrap.replaceWith(...wrap.childNodes)
+  }
+ }
+}
+function toggleCards(box,on){
+ box.classList.toggle('isCards',on)
+ const b=$('[data-a="cards"]',box)
+ b.setAttribute('aria-pressed',String(on));b.innerHTML=icon(on?'Table2':'LayoutGrid')+(on?'Cuadro':'Tarjetas')
+}
+function enlargeTable(box){
+ const clone=box.cloneNode(true)
+ if(clone.classList.contains('practice'))maskTable(clone,false)
+ $('[data-a="enlarge"]',clone).remove()
+ const title=box.previousElementSibling?.matches('h3')?box.previousElementSibling.textContent:'Cuadro de consulta'
+ showModal(esc(title),clone.outerHTML,'bigTable')
+}
+function openBook(j,keep=false){
+ if(!guide[j])return
+ if(!contentsIndex[j].includes(norm(bookSearch)))bookSearch=''
+ bookIndex=j
+ if(subFilter!==guide[j].tag||page!=='biblioteca'){subFilter='';bookSearch=''}
+ go('biblioteca',keep)
+ $('#guidePage')?.scrollIntoView?.({block:'start'})
 }
 function lex(){
  return '<section class="frame inner">'+titleBar('<h1>Analizador</h1>',backTo())+resources()+'<section class="panel"><div class="over">'+corpus.length+' palabras en contexto</div><h2>Del texto al diccionario</h2><p>Busca formas, lemas, funciones o traducciones, con o sin tildes y espíritus. Selecciona una palabra para oír la frase y guardar esa aparición.</p>'+
@@ -377,7 +575,8 @@ function printDoc(kind,i=st.idx,student=''){
   html+=g.questions.map((q,j)=>'<section><p><strong>'+(j+1)+'. '+q[0]+'</strong></p><p>'+(kind==='sheet'?answerOrder[i*3+j].map((p,m)=>String.fromCharCode(m+65)+') '+q[p+1]).join(' · '):q[1]+' '+q[4])+'</p></section>').join('')
   html+='<section><h3>'+locks[i].title+'</h3><p class="preserve">'+esc(locks[i].story+'\n'+locks[i].clue)+'</p><p>'+(kind==='solutions'?locks[i].solution+' · '+locks[i].why:'Clave ____________________')+'</p></section><p>'+g.discuss+'</p>'
  }
- if(kind==='book')html+='<h1>'+guide[bookIndex].title+'</h1>'+guide[bookIndex].html
+ if(kind==='book')html+='<h1>'+guide[bookIndex].title+'</h1>'+guide[bookIndex].html.replaceAll('<details>','<details open>')
+ if(kind==='myths')html+='<h1>Monstruos y divinidades</h1>'+myMatches().map(k=>{const f=myth[k];return '<section><h2>'+f.name+' · '+f.gr+'</h2><b>Odisea · '+f.ref+'</b><p>'+f.story+'</p><p>'+f.meaning+'</p><p><strong>'+f.question+'</strong></p><p>'+f.answer+'</p></section>'}).join('')
  $('#print').innerHTML=html;document.body.classList.add('printing');window.print();document.body.classList.remove('printing')
 }
 function fileChooser(i){showModal('Material para el aula','<p>'+levels[i].title+' · Selecciona el documento para imprimir o guardar como PDF.</p><div class="flex">'+btn('output:sheet:'+i,'Ficha sin respuestas','FileText')+btn('output:solutions:'+i,'Análisis y soluciones','BookMarked','btn quiet')+'</div>')}
@@ -392,7 +591,34 @@ function setTab(t){
 function act(action,el){
  const [a,b,c]=action.split(':'),i=st.idx,j=Number(b)
  switch(a){
- case 'go':return go(b)
+ case 'go':
+  if(b==='biblioteca'){subFilter=bookSearch='';bookIndex=0}
+  if(b==='monstruos'){myQuery='';myFilter='Todos';myStage=-1}
+  return go(b)
+ case 'readHere':$('.atlas').classList.remove('expanded');return setTab('leer')
+ case 'port':return drawPort(j,el)
+ case 'zoom':return mapView(b)
+ case 'bigChart':{
+  const open=$('.atlas').classList.toggle('expanded')
+  el.setAttribute('aria-pressed',String(open));el.innerHTML=icon('Maximize')+(open?'Reducir':'Ampliar')
+  mapView();if(!open)$('.atlas').scrollIntoView?.({block:'nearest'});return
+ }
+ case 'myth':return lightbox(j)
+ case 'myFilter':
+  myFilter=b;$$('.myControls .chip').forEach(t=>t.setAttribute('aria-pressed',String(t===el)));return mythCards()
+ case 'allMitos':myQuery='';myFilter='Todos';myStage=-1;return go('monstruos')
+ case 'stageMitos':myQuery='';myFilter='Todos';myStage=j;return go('monstruos')
+ case 'sayName':return solo(myth[j].gr)
+ case 'sample':return solo(b)
+ case 'allBooks':bookSearch=subFilter='';$('#topics').value='';$('#bkfind').value='';return bookRows()
+ case 'indexGuide':$('#indexGuide').scrollIntoView?.({block:'start'});return $('#bkfind').focus({preventScroll:true})
+ case 'jump':return $$('.lesson h3')[j]?.scrollIntoView?.({block:'start'})
+ case 'mask':{const box=el.closest('.tableBox');return maskTable(box,!box.classList.contains('practice'))}
+ case 'cards':{const box=el.closest('.tableBox');return toggleCards(box,!box.classList.contains('isCards'))}
+ case 'enlarge':return enlargeTable(el.closest('.tableBox'))
+ case 'showCell':{
+  const cell=el.parentElement;$('.maskedValue',cell).hidden=false;el.remove();cell.tabIndex=-1;cell.focus({preventScroll:true});return
+ }
  case 'about':return about()
  case 'help':return settings()
  case 'film':return showFilm()
@@ -401,7 +627,7 @@ function act(action,el){
  case 'stage':return openStage(j)
  case 'tab':return setTab(b)
  case 'focus':return showModal(current().topic,'<p>'+current().focus+'</p>'+btn('related','Consultar la biblioteca','Library'))
- case 'related':bookIndex=[2,8,17,7,5,9,12,11,13,11,10,6,10,11,9][i];bookSearch='';return go('biblioteca')
+ case 'related':subFilter='';bookIndex=[2,8,17,7,5,9,12,11,13,11,10,6,10,11,9][i];bookSearch='';return go('biblioteca')
  case 'lang':st.lang=b;save();return refreshReader(action)
  case 'analysis':analysisMode=!analysisMode;return refreshReader(action)
  case 'translation':translations=!translations;return refreshReader(action)
@@ -420,7 +646,7 @@ function act(action,el){
  case 'play':
   if(utter)return stopVoice()
   if(st.lang==='es'&&nativeVoice)return localRead(i,allText?0:sentence,allText)
-  if(!audio)return hear(i,allText?0:sentence,st.lang,allText)
+  if(!audio||!playing)return hear(i,allText?0:sentence,st.lang,allText)
   if(audio.paused){const resumed=audio;audio.play().then(()=>{if(audio===resumed){updateMedia();cancelAnimationFrame(audioFrame);paintAudio()}}).catch(()=>notify('Vuelve a iniciar la lectura.'))}
   else {audio.pause();cancelAnimationFrame(audioFrame);updateMedia()}return
  case 'stop':return stopVoice()
@@ -438,7 +664,7 @@ function act(action,el){
  case 'more':return lexRows(j)
  case 'keyboard':$('#keys').hidden=!$('#keys').hidden;return
  case 'type':searchTerm=b==='-'?searchTerm.slice(0,-1):searchTerm+b;$('#lexFind').value=searchTerm;return lexRows()
- case 'book':bookIndex=j;if(page!=='biblioteca')bookSearch='';go('biblioteca');return $('#guidePage')?.scrollIntoView?.({block:'start'})
+ case 'book':return openBook(j)
  case 'tool':tool=b;cardNo=0;flip=false;return go('taller')
  case 'ab':$('#abacus').value=b==='clear'?'':($('#abacus').value+b).slice(0,80);return abacus()
  case 'card':stopVoice();cardNo+=j;flip=false;return labUpdate()
@@ -455,7 +681,7 @@ function act(action,el){
    timerId=setInterval(()=>{remain=Math.max(0,Math.ceil((goal-Date.now())/1000));clockTick();if(remain===0){clearInterval(timerId);timerId=null;notify('Tiempo cumplido. Revisa tu traducción.');if(page==='taller'&&tool==='hora')labUpdate()}},350)
   }
   return labUpdate()
- case 'print':if(b==='sheet')return fileChooser(c==null?i:Number(c));return printDoc(b)
+ case 'print':if(b==='myths'&&!myMatches().length)return notify('Selecciona al menos un personaje con los filtros.');if(b==='sheet')return fileChooser(c==null?i:Number(c));return printDoc(b)
  case 'output':closeModal();return printDoc(b,Number(c))
  case 'diploma':return showModal('Tu diploma','<form id="certificate"><label for="student">Nombre para imprimir</label><input id="student" required maxlength="85" autocomplete="off"><p>El nombre se utiliza solo para imprimir el diploma.</p><button class="btn gold" type="submit">Imprimir o guardar como PDF</button></form>')
  case 'csv':{
@@ -478,12 +704,16 @@ document.addEventListener('input',e=>{
   case 'notes':st.notes[st.idx]=v;save();break
   case 'lexFind':searchTerm=v;lexRows();break
   case 'bkfind':bookSearch=v;bookRows();break
+  case 'myQuery':myQuery=v;mythCards();break
   case 'abacus':abacus();break
  }
 })
 document.addEventListener('change',e=>{
  switch(e.target.id){
  case 'native':stopVoice();nativeVoice=e.target.value;break
+ case 'legMode':mapMode=e.target.value;drawPort(mapIndex);break
+ case 'myStage':myStage=Number(e.target.value);mythCards();break
+ case 'topics':subFilter=e.target.value;bookRows();break
  case 'speed':if(utter)stopVoice();st.speed=Number(e.target.value);if(audio)audio.playbackRate=st.speed;save();break
  case 'lexType':filterType=e.target.value;lexRows();break
  case 'lexLevel':filterIndex=Number(e.target.value);lexRows();break
@@ -500,7 +730,11 @@ document.addEventListener('submit',e=>{
  }
  if(e.target.id==='certificate'){const name=$('#student').value;closeModal();printDoc('diploma',st.idx,name)}
 })
-const routeHash=()=>{const p=location.hash.slice(1);return ['inicio','ruta','juegos','biblioteca','lexico','etapa','final','cuaderno','taller'].includes(p)?p:'inicio'}
+const routeHash=()=>{const p=location.hash.slice(1)
+ if(/^ficha-[0-9]+$/.test(p)&&guide[Number(p.slice(6))-1]){bookIndex=Number(p.slice(6))-1;subFilter=bookSearch='';return 'biblioteca'}
+ if(p==='biblioteca'){bookIndex=0;bookSearch=subFilter=''}
+ return ['inicio','ruta','monstruos','cultura','juegos','biblioteca','lexico','etapa','final','cuaderno','taller'].includes(p)?p:'inicio'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&$('.atlas.expanded'))$('[data-a="bigChart"]')?.click()})
 window.addEventListener('popstate',()=>go(routeHash(),true))
 window.addEventListener('pagehide',stopVoice)
 go(routeHash(),true)
