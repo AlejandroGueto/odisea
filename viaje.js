@@ -117,7 +117,31 @@ async function solo(form,key){
  }
 }
 const time=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60))
-function paintAudio(){
+// El sonido puede seguir cuando el navegador reduce los repintados.
+// Tanto el contador como la palabra destacada siguen el reloj de la pista.
+let syncTimer=null
+function clearSync(){
+ cancelAnimationFrame(audioFrame)
+ clearInterval(syncTimer)
+ syncTimer=null
+}
+function startSync(){
+ clearSync()
+ let lastTime=-1
+ const player=audio
+ syncTimer=setInterval(()=>{
+  if(!playing||audio!==player||player.paused)return
+  if(lastTime!==player.currentTime)syncText()
+ },140)
+ function frame(){
+  if(!playing||audio!==player||player.paused)return
+  lastTime=player.currentTime
+  syncText()
+  if(player===audio&&!player.paused)audioFrame=requestAnimationFrame(frame)
+ }
+ frame()
+}
+function syncText(){
  if(!playing||!audio)return
  const {i,lang,from,to}=playing,ms=audio.currentTime*1000
  if(ms>=to){playing.end();return}
@@ -128,12 +152,12 @@ function paintAudio(){
  const found=$('[data-sound="'+lang+'-'+j+'-'+k+'"]',main)
  if(found!==mark){if(mark)mark.classList.remove('sounding');mark=found;if(mark)mark.classList.add('sounding')}
  const range=$('#scrub');if(range&&Number.isFinite(audio.duration)){range.value=String(1000*audio.currentTime/audio.duration);$('#elapsed').textContent=time(audio.currentTime)+' / '+time(audio.duration)}
- audioFrame=requestAnimationFrame(paintAudio)
+
 }
 function updateMedia(){
  const play=$('#play');if(play&&utter){play.innerHTML=icon('Square')+'Detener';return}if(play){play.innerHTML=(playing&&!audio.paused?icon('Pause')+'Pausa':icon('Play')+(playing?'Seguir':allText?'Escuchar todo':'Escuchar frase'))}
 }
-function stopVoice(){playToken++;if(isolated){isolated.stop();isolated=null}if(utter){utter=null;window.speechSynthesis.cancel();$$(".sounding").forEach(e=>e.classList.remove("sounding"))}cancelAnimationFrame(audioFrame);if(audio){audio.onended=audio.ontimeupdate=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio.removeAttribute?.('src');audio.load?.()}playing=null;audio=null;if(mark)mark.classList.remove('sounding');mark=null;updateMedia();if($('#scrub')){$('#scrub').value=0;$('#elapsed').textContent='0:00'}}
+function stopVoice(){playToken++;if(isolated){isolated.stop();isolated=null}if(utter){utter=null;window.speechSynthesis.cancel();$$(".sounding").forEach(e=>e.classList.remove("sounding"))}clearSync();if(audio){audio.onended=audio.ontimeupdate=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio.removeAttribute?.('src');audio.load?.()}playing=null;audio=null;if(mark)mark.classList.remove('sounding');mark=null;updateMedia();if($('#scrub')){$('#scrub').value=0;$('#elapsed').textContent='0:00'}}
 // Las lecturas son breves. Cargar el archivo completo permite saltar a una
 // frase aunque el servidor o el navegador no acepte solicitudes por rangos.
 const readings=new Map()
@@ -227,7 +251,7 @@ async function hear(i,j,lang,full=false,start=null,stopAt=null){
   audio=a
   playing={i,j,lang,from,to,full}
   playing.end=a.onended=()=>{if(a===audio){const again=$('#loop')?.checked;stopVoice();if(again&&!dialog.open)hear(i,j,lang,full)}}
-  if(Number.isFinite(to))a.ontimeupdate=()=>{if(audio===a&&a.currentTime*1000>=to)playing.end()}
+  a.ontimeupdate=()=>{if(audio===a&&!a.paused)syncText()}
  }
  const fallback=async()=>{
   if(token!==playToken)return false
@@ -243,7 +267,7 @@ async function hear(i,j,lang,full=false,start=null,stopAt=null){
    if(token===playToken){stopVoice();notify((e.name==='Error'?e.message:'No se pudo activar el sonido.')+' Puedes descargar el MP3.')}
    return false
   }
-  updateMedia();paintAudio();return true
+  updateMedia();startSync();return true
  }
  if(decodedReadings.has(key))return fallback()
  const a=new Audio(track)
@@ -254,7 +278,7 @@ async function hear(i,j,lang,full=false,start=null,stopAt=null){
   if(recovery)return recovery
   if(audio!==a)return false
   a.onerror=a.ontimeupdate=a.onended=null
-  a.pause();cancelAnimationFrame(audioFrame)
+  a.pause();clearSync()
   recovery=fallback()
   return recovery
  }
@@ -262,7 +286,7 @@ async function hear(i,j,lang,full=false,start=null,stopAt=null){
  try{if(from>0)a.currentTime=from/1000;await a.play()}catch{return fail()}
  if(recovery)return recovery
  if(audio!==a)return false
- updateMedia();paintAudio();return true
+ updateMedia();startSync();return true
 }
 
 function header(){
@@ -773,8 +797,8 @@ function act(action,el){
   if(utter)return stopVoice()
   if(st.lang==='es'&&nativeVoice)return localRead(i,allText?0:sentence,allText)
   if(!audio||!playing)return hear(i,allText?0:sentence,st.lang,allText)
-  if(audio.paused){const resumed=audio;audio.play().then(()=>{if(audio===resumed){updateMedia();cancelAnimationFrame(audioFrame);paintAudio()}}).catch(()=>notify('Vuelve a iniciar la lectura.'))}
-  else {audio.pause();cancelAnimationFrame(audioFrame);updateMedia()}return
+  if(audio.paused){const resumed=audio;audio.play().then(()=>{if(audio===resumed){updateMedia();startSync()}}).catch(()=>notify('Vuelve a iniciar la lectura.'))}
+  else {audio.pause();clearSync();updateMedia()}return
  case 'stop':return stopVoice()
  case 'hint':hint=!hint;if(hint){st.hints[i]++;save()}if($('#unlock')){const old=$('#guess').value;updateChallenge('#guess');$('#guess').value=old}else updateChallenge('[data-a="hint"]');return
  case 'answer':
